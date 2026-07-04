@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=5.0">
+<title>SHARON.EXE 💜</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Fira+Code:wght@300;400;700&family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+:root{
+  --bg:#08080f;--bg2:#0e0e1c;--cyan:#00e5ff;--pink:#ff69b4;--hot:#ff006e;
+  --gold:#ffd700;--green:#00ff87;--purple:#b06cfc;--lav:#d4aaff;--rose:#ffb6c1;
+  --white:#f0f0ff;--card:#0d0d1c;--border:#1c1c30;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--pink) var(--bg)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--purple),var(--pink));border-radius:3px}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--white);overflow-x:hidden;cursor:none;line-height:1.6}
+::selection{background:rgba(176,108,252,.4);color:#fff}
+
+/* ── CURSOR */
+#cur{position:fixed;width:14px;height:22px;background:var(--pink);pointer-events:none;z-index:99999;
+  border-radius:2px;transform:translate(-3px,-3px);animation:curBlink .8s infinite;mix-blend-mode:screen}
+@keyframes curBlink{0%,100%{opacity:1}50%{opacity:0}}
+.trail{position:fixed;font-family:'Fira Code',monospace;font-size:9px;pointer-events:none;z-index:99998;
+  animation:trailF .7s forwards}
+@keyframes trailF{to{opacity:0;transform:translateY(-18px) scale(.3)}}
+
+/* ── PROGRESS */
+#prog{position:fixed;top:0;left:0;height:3px;
+  background:linear-gradient(90deg,var(--purple),var(--pink),var(--cyan));
+  z-index:10000;border-radius:0 2px 2px 0;box-shadow:0 0 10px var(--pink);transition:width .1s}
+
+/* ── GLOBAL BUTTONS */
+.gbtn{padding:13px 32px;border-radius:28px;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;
+  font-weight:600;font-size:.9rem;letter-spacing:1px;transition:all .3s}
+.gbtn-glow{background:transparent;border:2px solid var(--pink);color:var(--pink);
+  box-shadow:0 0 20px rgba(255,105,180,.3)}
+.gbtn-glow:hover{background:rgba(255,105,180,.15);box-shadow:0 0 40px rgba(255,105,180,.6);transform:scale(1.05)}
+.gbtn-solid{background:linear-gradient(135deg,var(--purple),var(--hot));color:#fff}
+.gbtn-solid:hover{transform:scale(1.06);box-shadow:0 0 30px rgba(176,108,252,.5)}
+.gbtn-cyan{background:transparent;border:2px solid var(--cyan);color:var(--cyan)}
+.gbtn-cyan:hover{background:rgba(0,229,255,.1);box-shadow:0 0 30px rgba(0,229,255,.4);transform:scale(1.05)}
+
+/* ── SECTIONS */
+section{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:60px 20px;position:relative;overflow:hidden}
+.stitle{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:2.2rem;text-align:center;
+  margin-bottom:8px;background:linear-gradient(135deg,var(--lav),var(--pink),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-1px}
+.ssubtitle{font-family:'Dancing Script',cursive;color:var(--gold);font-size:1.1rem;
+  text-align:center;margin-bottom:32px;opacity:.85}
+@media(max-width:768px){.stitle{font-size:1.5rem}section{padding:50px 14px 90px}}
+
+/* ── NAV */
+#nav-d{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:9000;
+  display:flex;flex-direction:column;gap:8px}
+@media(max-width:768px){#nav-d{display:none}}
+#nav-m{display:none;position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:9000;
+  background:rgba(13,13,28,.97);border-radius:30px;padding:5px 12px;
+  border:1px solid var(--border);gap:4px;backdrop-filter:blur(10px)}
+@media(max-width:768px){#nav-m{display:flex}}
+.ni{width:36px;height:36px;border-radius:50%;background:rgba(14,14,28,.9);
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:14px;transition:all .3s;position:relative}
+.ni.act{border-color:var(--pink);box-shadow:0 0 16px rgba(255,105,180,.5);background:rgba(255,105,180,.12)}
+.ni:hover{border-color:var(--purple);box-shadow:0 0 14px rgba(176,108,252,.4)}
+.ntt{position:absolute;right:46px;background:var(--card);color:var(--lav);padding:3px 9px;
+  border-radius:6px;font-size:10px;font-family:'Fira Code',monospace;white-space:nowrap;
+  opacity:0;pointer-events:none;border:1px solid var(--border);transition:.2s}
+.ni:hover .ntt{opacity:1}
+
+/* ── MUSIC BTN */
+#mBtn{position:fixed;bottom:72px;right:14px;width:46px;height:46px;border-radius:50%;
+  background:rgba(176,108,252,.25);border:1px solid var(--purple);color:var(--lav);
+  font-size:18px;cursor:pointer;z-index:9001;display:flex;align-items:center;justify-content:center;
+  transition:all .3s;box-shadow:0 0 20px rgba(176,108,252,.3)}
+#mBtn:hover{background:rgba(176,108,252,.4);box-shadow:0 0 35px rgba(176,108,252,.6)}
+@media(max-width:768px){#mBtn{bottom:65px;right:10px}}
+
+/* ── FLOATING ELEMENTS */
+.flt{position:fixed;pointer-events:none;z-index:1;animation:fltUp linear infinite;opacity:0}
+@keyframes fltUp{0%{transform:translateY(110vh) scale(0);opacity:0}15%{opacity:.7}100%{transform:translateY(-10vh) scale(1);opacity:0}}
+
+/* ── BOOT */
+#boot{position:fixed;inset:0;background:#000;z-index:99999;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;font-family:'Fira Code',monospace}
+#bootT{width:90%;max-width:580px;background:#050508;border:1px solid var(--pink);border-radius:10px;
+  padding:22px;color:var(--green);font-size:.8rem;line-height:1.9}
+#bootBar{height:3px;background:linear-gradient(90deg,var(--purple),var(--pink),var(--cyan));
+  border-radius:2px;width:0%;transition:width .3s;box-shadow:0 0 10px var(--pink);margin-top:14px}
+#bootBarW{width:90%;max-width:580px}
+#bootLaunch{display:none;margin-top:18px;font-family:'Fira Code',monospace;font-size:1rem;
+  animation:curBlink 1s infinite;padding:11px 28px;border:2px solid var(--pink);
+  color:var(--pink);background:none;border-radius:8px;cursor:pointer;letter-spacing:2px}
+
+/* ── MATRIX TRANSITION */
+#matTrans{position:fixed;inset:0;z-index:99998;pointer-events:none;opacity:0}
+
+/* ── HERO */
+#sec-hero{background:radial-gradient(ellipse at center,#12041e 0%,var(--bg) 70%)}
+#heroWrap{width:100%;max-width:820px;height:260px}
+#heroC{width:100%;height:100%}
+#heroType{font-family:'Fira Code',monospace;color:var(--lav);font-size:.95rem;text-align:center;
+  margin-top:14px;min-height:90px;line-height:2}
+.blink{animation:curBlink .6s infinite;color:var(--pink)}
+
+/* ── CODING ROOM */
+#crC{border-radius:18px;box-shadow:0 0 80px rgba(176,108,252,.2);display:block;margin:0 auto;max-width:100%}
+
+/* ── TIMELINE (GIT LOG) */
+.commit-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;
+  margin:10px 0;cursor:pointer;transition:all .3s;border-left:3px solid var(--pink)}
+.commit-card:nth-child(even){border-left-color:var(--cyan)}
+.commit-card:hover{box-shadow:0 0 25px rgba(255,105,180,.2);transform:translateX(4px)}
+.commit-extra{color:#aaa;font-size:.75rem;margin-top:8px;display:none;line-height:1.6;
+  font-family:'Dancing Script',cursive;font-size:1rem;color:var(--rose)}
+.commit-card:hover .commit-extra{display:block}
+
+/* ── TERMINAL */
+#termWrap{width:90%;max-width:700px;background:#000;border-radius:12px;overflow:hidden;
+  box-shadow:0 0 40px rgba(176,108,252,.2)}
+#termTitlebar{background:#1a1a2e;padding:10px 16px;display:flex;align-items:center;gap:8px}
+.tdot{width:12px;height:12px;border-radius:50%}
+#termBody{padding:18px;font-family:'Fira Code',monospace;color:var(--green);min-height:380px;
+  max-height:450px;overflow-y:auto;font-size:.78rem;line-height:1.9}
+#termInputRow{padding:8px 18px 14px;display:flex;align-items:center;gap:6px;background:#000;
+  border-top:1px solid #111}
+#termIn{flex:1;background:transparent;border:none;color:var(--white);font-family:'Fira Code',monospace;
+  font-size:.78rem;outline:none}
+
+/* ── GAMES */
+.game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;
+  width:90%;max-width:1000px}
+.gcard{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;
+  text-align:center;cursor:pointer;transition:all .3s}
+.gcard:hover{transform:translateY(-6px);box-shadow:0 20px 50px rgba(176,108,252,.25)}
+.gcard-icon{font-size:3rem;margin-bottom:10px}
+.gcard-title{font-weight:700;font-size:1rem;margin-bottom:4px}
+.gcard-sub{font-size:.75rem;color:#888}
+#game-area{width:90%;max-width:800px;margin-top:22px}
+.garea-inner{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px}
+.gcode{background:#000;padding:16px;border-radius:8px;font-family:'Fira Code',monospace;
+  color:var(--green);font-size:.78rem;line-height:1.8}
+.gcode-line{cursor:pointer;padding:3px 8px;border-radius:4px;transition:background .2s;
+  border-left:3px solid transparent}
+.gcode-line:hover{background:rgba(255,105,180,.1)}
+.gcode-line.buggy{border-left-color:var(--hot)}
+.flash-word{display:inline-block;padding:8px 20px;border-radius:10px;font-size:1.8rem;
+  font-weight:700;color:var(--cyan);border:2px solid var(--cyan);margin:10px}
+.quiz-opt{display:block;width:100%;text-align:left;padding:11px 18px;margin:5px 0;
+  background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;
+  color:var(--white);cursor:pointer;font-family:'Space Grotesk',sans-serif;
+  font-size:.88rem;transition:all .3s}
+.quiz-opt:hover{background:rgba(176,108,252,.15);border-color:var(--purple)}
+.quiz-opt.correct{background:rgba(0,255,135,.15);border-color:var(--green);color:var(--green)}
+.quiz-opt.wrong{background:rgba(255,0,110,.15);border-color:var(--hot);color:var(--hot)}
+.quiz-prog{height:5px;background:var(--border);border-radius:3px;margin-bottom:16px;overflow:hidden}
+.quiz-prog-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));border-radius:3px;transition:.5s}
+.type-input{width:100%;background:#000;border:1px solid var(--purple);border-radius:8px;
+  color:var(--white);font-family:'Fira Code',monospace;padding:12px;font-size:.78rem;min-height:55px;outline:none}
+.type-input:focus{border-color:var(--pink);box-shadow:0 0 15px rgba(255,105,180,.2)}
+
+/* ── REASONS */
+#rGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;
+  width:92%;max-width:1200px}
+.rcard{padding:18px;border-radius:14px;background:var(--card);border:1px solid var(--border);
+  opacity:0;transform:translateY(28px) scale(.95);transition:all .45s;cursor:default}
+.rcard.show{opacity:1;transform:translateY(0) scale(1)}
+.rcard:hover{transform:translateY(-5px)!important;box-shadow:0 15px 40px rgba(255,105,180,.2)}
+.rnum{font-family:'Fira Code',monospace;font-size:.65rem;color:var(--pink);margin-bottom:6px}
+.rtext{font-size:.82rem;line-height:1.6;color:#e0e0ff}
+
+/* ── WALK CANVAS */
+#walkC{border-radius:18px;box-shadow:0 0 60px rgba(255,105,180,.15);display:block;margin:0 auto;max-width:100%}
+
+/* ── SECRET GARDEN */
+#sec-garden{background:radial-gradient(ellipse at center,#0a001a 0%,var(--bg) 80%)}
+#gardenC{border-radius:18px;cursor:pointer;display:block;margin:0 auto;max-width:100%}
+.garden-msg{text-align:center;font-family:'Dancing Script',cursive;font-size:1.4rem;
+  color:var(--gold);min-height:50px;margin-top:14px;transition:all .5s}
+
+/* ── MOOD BOARD */
+#sec-mood{background:radial-gradient(ellipse at 30% 70%,#0d0020,var(--bg))}
+#moodBoard{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:14px;width:90%;max-width:900px}
+.sticky{border-radius:6px;padding:16px;min-height:140px;position:relative;
+  font-family:'Dancing Script',cursive;font-size:1rem;line-height:1.6;
+  box-shadow:0 4px 20px rgba(0,0,0,.4);transition:all .3s}
+.sticky:hover{transform:rotate(0deg)!important;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.sticky.editable{cursor:text}
+.sticky-from{font-size:.65rem;opacity:.6;position:absolute;bottom:10px;right:12px;
+  font-family:'Fira Code',monospace}
+.add-sticky-btn{background:rgba(255,255,255,.06);border:2px dashed rgba(255,255,255,.2);
+  border-radius:6px;min-height:140px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:2rem;transition:all .3s;color:rgba(255,255,255,.3)}
+.add-sticky-btn:hover{border-color:var(--pink);color:var(--pink);background:rgba(255,105,180,.05)}
+
+/* ── GRATITUDE TERMINAL */
+#emailWrap{width:90%;max-width:600px;background:var(--card);border-radius:16px;padding:26px;
+  border:1px solid var(--border)}
+.email-field{font-family:'Fira Code',monospace;color:var(--cyan);font-size:.72rem;margin-bottom:4px}
+#emailBody{width:100%;min-height:130px;background:#000;border:1px solid var(--border);
+  border-radius:10px;color:var(--white);font-family:'Fira Code',monospace;padding:14px;
+  font-size:.8rem;resize:vertical;outline:none;transition:border .3s}
+#emailBody:focus{border-color:var(--purple);box-shadow:0 0 15px rgba(176,108,252,.2)}
+
+/* ── VS CODE */
+#vsCode{width:90%;max-width:840px;background:#1e1e2e;border-radius:14px;
+  overflow:hidden;border:1px solid #333}
+#vsTabs{background:#252535;display:flex;align-items:center;gap:2px;padding:6px 10px}
+.vstab{padding:5px 14px;border-radius:6px 6px 0 0;font-family:'Fira Code',monospace;
+  font-size:.7rem;cursor:pointer;transition:all .2s;color:#888}
+.vstab.act{background:#1e1e2e;color:#fff}
+#vsBody{display:flex;height:420px}
+#vsExplorer{width:155px;background:#252535;padding:14px;border-right:1px solid #333;
+  font-family:'Fira Code',monospace;font-size:.68rem;overflow-y:auto}
+.vsfile{padding:5px 8px;border-radius:5px;cursor:pointer;color:#888;transition:all .2s;
+  display:flex;align-items:center;gap:6px}
+.vsfile.act{background:rgba(0,229,255,.12);color:#fff}
+.vsfile:hover{color:#ccc;background:rgba(255,255,255,.05)}
+#vsEditor{flex:1;overflow-y:auto;padding:14px;font-family:'Fira Code',monospace;
+  font-size:.7rem;line-height:1.7;color:#d4d4d4;background:#1e1e2e}
+.lnum{color:#555;margin-right:14px;user-select:none;min-width:20px;text-align:right;display:inline-block}
+.kw{color:#569cd6}.str{color:#ce9178}.cm{color:#6a9955}.fn{color:#dcdcaa}
+.num{color:#b5cea8}.op{color:#d4d4d4}
+#vsMini{width:40px;background:#1e1e2e;border-left:1px solid #2d2d3f;opacity:.4;overflow:hidden}
+#vsStatus{background:#007acc;padding:3px 10px;font-family:'Fira Code',monospace;
+  font-size:.6rem;color:#fff;display:flex;justify-content:space-between}
+
+/* ── FINAL */
+#sec-final{position:relative}
+#finalRain{position:absolute;inset:0;opacity:.15;pointer-events:none}
+#finalText{position:relative;z-index:2;font-family:'Fira Code',monospace;color:var(--green);
+  font-size:.82rem;max-width:660px;text-align:center;line-height:2.1;padding:20px;white-space:pre-wrap}
+#finalHeart{position:relative;z-index:2;margin-top:16px;text-align:center}
+@keyframes heartPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@keyframes popIn{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+
+/* ── FOOTER */
+footer{text-align:center;padding:28px 20px 60px;background:#000;border-top:1px solid var(--border)}
+footer p{font-size:.78rem;color:#555;line-height:1.8}
+footer .hl{color:var(--pink)}footer .hl2{color:var(--cyan)}footer .hl3{color:var(--gold)}
+
+/* ── SPARKLE OVERLAY */
+#sparkleLayer{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.sparkle{position:absolute;animation:sparklePop .6s forwards;pointer-events:none}
+@keyframes sparklePop{0%{transform:scale(0) rotate(0);opacity:1}100%{transform:scale(1.5) rotate(180deg);opacity:0}}
+
+/* ── GIRLISH GLOW BADGE */
+.gbadge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:.72rem;font-weight:600;
+  font-family:'Fira Code',monospace;margin:2px;border:1px solid}
+.gbadge-pink{background:rgba(255,105,180,.1);color:var(--pink);border-color:rgba(255,105,180,.3)}
+.gbadge-purple{background:rgba(176,108,252,.1);color:var(--lav);border-color:rgba(176,108,252,.3)}
+.gbadge-cyan{background:rgba(0,229,255,.1);color:var(--cyan);border-color:rgba(0,229,255,.3)}
+</style>
+</head>
+<body>
+
+<!-- ════════ OVERLAYS ════════ -->
+<div id="cur"></div>
+<div id="sparkleLayer"></div>
+<div id="prog"></div>
+<canvas id="bgCanvas"></canvas>
+<canvas id="matTrans"></canvas>
+
+<!-- BOOT SCREEN -->
+<div id="boot">
+  <div id="bootT"></div>
+  <div id="bootBarW"><div id="bootBar"></div></div>
+  <button id="bootLaunch">[ PRESS ENTER TO LAUNCH ✨ ]</button>
+</div>
+
+<!-- MUSIC BUTTON -->
+<button id="mBtn" title="Play music">🎵</button>
+
+<!-- NAV DESKTOP -->
+<nav id="nav-d"></nav>
+<!-- NAV MOBILE -->
+<nav id="nav-m"></nav>
+
+<!-- ════════ HERO ════════ -->
+<section id="sec-hero">
+  <div id="heroWrap"><canvas id="heroC"></canvas></div>
+  <div id="heroType"></div>
+  <button id="heroEnter" class="gbtn gbtn-glow" style="display:none;margin-top:18px">[ ENTER THE EXPERIENCE ] ✨</button>
+  <div id="heroFloats"></div>
+</section>
+
+<!-- ════════ CODING ROOM ════════ -->
+<section id="sec-cr" style="background:radial-gradient(ellipse at center,#0a0020,var(--bg))">
+  <h2 class="stitle">The Coding Room 🖥️</h2>
+  <p class="ssubtitle">Two developers. One mission. Zero sleep. Infinite curiosity.</p>
+  <canvas id="crC"></canvas>
+</section>
+
+<!-- ════════ TIMELINE ════════ -->
+<section id="sec-timeline" style="background:radial-gradient(ellipse at 70% 30%,#010020,var(--bg))">
+  <h2 class="stitle">8-Month Git Log 📜</h2>
+  <p class="ssubtitle">Every month a commit. Every commit a memory.</p>
+  <div id="tlContainer" style="width:90%;max-width:820px"></div>
+</section>
+
+<!-- ════════ TERMINAL ════════ -->
+<section id="sec-term">
+  <h2 class="stitle">Interactive Terminal >_</h2>
+  <p class="ssubtitle">Type commands. She'll handle them better than most developers.</p>
+  <div id="termWrap">
+    <div id="termTitlebar">
+      <div class="tdot" style="background:#ff5f56"></div>
+      <div class="tdot" style="background:#ffbd2e"></div>
+      <div class="tdot" style="background:#27c93f"></div>
+      <span style="font-family:'Fira Code',monospace;font-size:.68rem;color:#888;margin-left:10px">sharon@bestfriend:~</span>
+    </div>
+    <div id="termBody"></div>
+    <div id="termInputRow">
+      <span style="color:var(--pink);font-family:'Fira Code',monospace;font-size:.75rem">vinnius@techglobal:~$ </span>
+      <input id="termIn" placeholder="type a command... (try 'help')">
+    </div>
+  </div>
+</section>
+
+<!-- ════════ GAMES ════════ -->
+<section id="sec-games" style="background:radial-gradient(ellipse at 30% 80%,#0a0020,var(--bg))">
+  <h2 class="stitle">Tech Games Zone 🎮</h2>
+  <p class="ssubtitle">Four games, built just for the most curious girl in the room.</p>
+  <div class="game-grid">
+    <div class="gcard" onclick="launchGame('debug')">
+      <div class="gcard-icon">🐛</div>
+      <div class="gcard-title">Debug the Code</div>
+      <div class="gcard-sub">Find the bug — 5 rounds, 30s each</div>
+    </div>
+    <div class="gcard" onclick="launchGame('flash')">
+      <div class="gcard-icon">⚡</div>
+      <div class="gcard-title">Tech or Not Tech?</div>
+      <div class="gcard-sub">Real terms vs fake ones — how sharp are you?</div>
+    </div>
+    <div class="gcard" onclick="launchGame('type')">
+      <div class="gcard-icon">💜</div>
+      <div class="gcard-title">Friendship Compiler</div>
+      <div class="gcard-sub">Type friendship code — WPM tracked!</div>
+    </div>
+    <div class="gcard" onclick="launchGame('quiz')">
+      <div class="gcard-icon">🌸</div>
+      <div class="gcard-title">Know Your Vinnius?</div>
+      <div class="gcard-sub">5 questions. One right answer. You've got this.</div>
+    </div>
+  </div>
+  <div id="game-area"></div>
+</section>
+
+<!-- ════════ REASONS ════════ -->
+<section id="sec-reasons" style="background:radial-gradient(ellipse at 80% 20%,#120020,var(--bg))">
+  <h2 class="stitle">40 Reasons You're Exceptional 💜</h2>
+  <p class="ssubtitle">Not performance. Not flattery. Just honest observations.</p>
+  <div id="rGrid"></div>
+</section>
+
+<!-- ════════ WALKING SCENE ════════ -->
+<section id="sec-walk" style="background:radial-gradient(ellipse at center,#001a0a,var(--bg))">
+  <h2 class="stitle">The Walking Conversation 🚶</h2>
+  <p class="ssubtitle">The best walks are the ones where you forget where you're going.</p>
+  <canvas id="walkC"></canvas>
+</section>
+
+<!-- ════════ SECRET GARDEN ════════ -->
+<section id="sec-garden">
+  <h2 class="stitle">The Secret Garden 🌸</h2>
+  <p class="ssubtitle">Click each flower — they're hiding something just for you.</p>
+  <canvas id="gardenC"></canvas>
+  <p class="garden-msg" id="gardenMsg">✨ Click a glowing flower to reveal a secret...</p>
+</section>
+
+<!-- ════════ MOOD BOARD ════════ -->
+<section id="sec-mood">
+  <h2 class="stitle">Mood Board 📌</h2>
+  <p class="ssubtitle">Notes from Vinnius. Click the + to add your own.</p>
+  <div id="moodBoard"></div>
+</section>
+
+<!-- ════════ GRATITUDE TERMINAL ════════ -->
+<section id="sec-email" style="background:radial-gradient(ellipse at 60% 40%,#100010,var(--bg))">
+  <h2 class="stitle">Write Back 💌</h2>
+  <p class="ssubtitle">He left a space just for your reply.</p>
+  <div id="emailWrap">
+    <div class="email-field">TO: vinnius@techglobal.ke</div>
+    <div class="email-field">FROM: sharon@bestfriend.dev</div>
+    <div class="email-field" id="emailSubj" style="margin-bottom:14px">SUBJECT: Re: 8 months of realness</div>
+    <textarea id="emailBody" placeholder="Type your reply here... He'll treasure every word."></textarea>
+    <button onclick="sendEmail()" class="gbtn gbtn-solid" style="margin-top:14px">SEND TO HIS HEART 💜</button>
+    <div id="emailSent" style="margin-top:16px"></div>
+  </div>
+</section>
+
+<!-- ════════ VS CODE ════════ -->
+<section id="sec-editor">
+  <h2 class="stitle">sharon.js 🖥️</h2>
+  <p class="ssubtitle">A love letter disguised as a JavaScript file. The best kind.</p>
+  <div id="vsCode">
+    <div id="vsTabs">
+      <div class="tdot" style="background:#ff5f56"></div>
+      <div class="tdot" style="background:#ffbd2e"></div>
+      <div class="tdot" style="background:#27c93f"></div>
+    </div>
+    <div id="vsBody">
+      <div id="vsExplorer">
+        <div style="color:#555;font-size:.6rem;margin-bottom:10px;letter-spacing:1px">EXPLORER</div>
+      </div>
+      <div id="vsEditor"></div>
+      <div id="vsMini"><div style="font-size:.35rem;color:#333;padding:2px;line-height:1.4">//sharon.js//author//vinnius//8months//gratitude//compiled//no errors//zero crashes//</div></div>
+    </div>
+    <div id="vsStatus">
+      <span id="vsStatusLeft">📄 sharon.js · JavaScript</span>
+      <span>Ln 1, Col 1 · UTF-8</span>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ FINAL ════════ -->
+<section id="sec-final">
+  <canvas id="finalRain"></canvas>
+  <div id="finalText"></div>
+  <div id="finalHeart"></div>
+</section>
+
+<!-- ════════ FOOTER ════════ -->
+<footer>
+  <p>Built with <span class="hl">💜</span> code, caffeine, and genuine gratitude by <span class="hl2">Vinnius Mbuthia</span> — <span class="hl3">Murang'a, Kenya 🇰🇪</span></p>
+  <p>SHARON.EXE will run forever. No memory leaks. No crashes. No expiry date.</p>
+  <p id="daysCtr" style="color:var(--gold);margin-top:6px;font-family:'Fira Code',monospace;font-size:.75rem"></p>
+  <p style="margin-top:8px;font-size:.65rem;color:#333">Easter eggs: Konami code 🎮 · type "imissvinnius" · click TechGlobal logo 5× · hover the cat 🐱</p>
+</footer>
+
+<script>
+'use strict';
+// ════════════════════════════════════════════════════════
+// ─── GLOBALS
+// ════════════════════════════════════════════════════════
+const CC=['<','>','{','}','(',')',';','#','@','*','0','1','=','|','?','+','-','/','&','!',':','.'];
+const $ = id => document.getElementById(id);
+let musicOn=false,audioCtx=null,melIdx=0,melInterval=null;
+// Pre-generate random values (avoids flickering in animation loops)
+const starData=Array.from({length:25},()=>({x:Math.random(),y:Math.random(),s:Math.random()}));
+const termLines=[];
+
+// ════════════════════════════════════════
+// ─── BACKGROUND CANVAS (particles)
+// ════════════════════════════════════════
+const bgC=document.createElement('canvas');
+bgC.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.45';
+document.body.prepend(bgC);
+const bgX=bgC.getContext('2d');
+const BG_PARTS=[];
+function initBGParts(){
+  bgC.width=innerWidth;bgC.height=innerHeight;
+  BG_PARTS.length=0;
+  for(let i=0;i<65;i++)BG_PARTS.push({
+    x:Math.random()*bgC.width,y:Math.random()*bgC.height,
+    ch:CC[Math.floor(Math.random()*CC.length)],
+    size:7+Math.random()*10,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,
+    op:.15+Math.random()*.35,col:i%3===0?'#ff69b4':i%3===1?'#00e5ff':'#b06cfc',
+    pulse:Math.random()*Math.PI*2
+  });
+}
+initBGParts();
+window.addEventListener('resize',initBGParts);
+let bgT=0;
+function drawBG(){
+  bgX.clearRect(0,0,bgC.width,bgC.height);
+  BG_PARTS.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<-20)p.x=bgC.width+10;if(p.x>bgC.width+20)p.x=-10;
+    if(p.y<-20)p.y=bgC.height+10;if(p.y>bgC.height+20)p.y=-10;
+    const alpha=Math.max(.05,p.op+Math.sin(bgT*.02+p.pulse)*.15);
+    bgX.fillStyle=p.col.replace(')',`,${alpha})`).replace('b4,','b4,').replace('#ff69b4',`rgba(255,105,180,${alpha})`).replace('#00e5ff',`rgba(0,229,255,${alpha})`).replace('#b06cfc',`rgba(176,108,252,${alpha})`);
+    bgX.font=`${p.size}px 'Fira Code',monospace`;
+    bgX.fillText(p.ch,p.x,p.y);
+  });
+  bgT++;
+  requestAnimationFrame(drawBG);
+}
+drawBG();
+document.addEventListener('mousemove',e=>{
+  const mx=e.clientX/bgC.width-.5,my=e.clientY/bgC.height-.5;
+  BG_PARTS.forEach(p=>{p.vx+=mx*.003;p.vy+=my*.003;p.vx*=.98;p.vy*=.98});
+  // cursor trail
+  if(Math.random()<.2){
+    const t=document.createElement('div');
+    t.className='trail';t.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;color:${Math.random()<.5?'#ff69b4':'#b06cfc'}`;
+    t.textContent=CC[Math.floor(Math.random()*CC.length)];
+    document.body.appendChild(t);setTimeout(()=>t.remove(),700);
+  }
+});
+
+// ════════════════════════════════════════
+// ─── CURSOR
+// ════════════════════════════════════════
+document.addEventListener('mousemove',e=>{
+  $('cur').style.left=e.clientX+'px';$('cur').style.top=e.clientY+'px';
+});
+
+// ════════════════════════════════════════
+// ─── PROGRESS BAR
+// ════════════════════════════════════════
+window.addEventListener('scroll',()=>{
+  const pct=(scrollY/(document.documentElement.scrollHeight-innerHeight))*100;
+  $('prog').style.width=Math.min(100,pct)+'%';
+});
+
+// ════════════════════════════════════════
+// ─── FLOATING ELEMENTS
+// ════════════════════════════════════════
+const floaters=['🌸','💜','✨','🌺','💙','🌼','💫','🩷','{;}','</>','★'];
+setInterval(()=>{
+  const el=document.createElement('div');
+  el.className='flt';
+  el.textContent=floaters[Math.floor(Math.random()*floaters.length)];
+  el.style.cssText=`left:${Math.random()*100}%;font-size:${14+Math.random()*18}px;
+    animation-duration:${9+Math.random()*12}s;animation-delay:${Math.random()*2}s`;
+  document.body.appendChild(el);setTimeout(()=>el.remove(),22000);
+},900);
+
+// ════════════════════════════════════════
+// ─── SPARKLES on click
+// ════════════════════════════════════════
+document.addEventListener('click',e=>{
+  for(let i=0;i<6;i++){
+    const sp=document.createElement('div');
+    sp.className='sparkle';
+    sp.style.cssText=`left:${e.clientX+Math.random()*30-15}px;top:${e.clientY+Math.random()*30-15}px;
+      font-size:${10+Math.random()*14}px;`;
+    sp.textContent=['✨','💜','🌸','★'][Math.floor(Math.random()*4)];
+    $('sparkleLayer').appendChild(sp);
+    setTimeout(()=>sp.remove(),600);
+  }
+});
+
+// ════════════════════════════════════════
+// ─── MUSIC (Web Audio API)
+// ════════════════════════════════════════
+const MELODY=[261.63,329.63,392.00,440.00,493.88,440.00,392.00,329.63,
+              293.66,369.99,440.00,493.88,523.25,493.88,440.00,329.63,
+              349.23,392.00,440.00,523.25,587.33,523.25,440.00,392.00];
+const BASS  =[130.81,164.81,196.00,220.00,246.94,220.00,196.00,164.81,
+              146.83,184.99,220.00,246.94,261.63,246.94,220.00,164.81,
+              174.61,196.00,220.00,261.63,293.66,261.63,220.00,196.00];
+function playNote(freq,dur=0.55,vol=0.06,type='sine'){
+  if(!audioCtx||!musicOn)return;
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.connect(g);g.connect(audioCtx.destination);
+  o.type=type;o.frequency.value=freq;
+  const now=audioCtx.currentTime;
+  g.gain.setValueAtTime(0,now);
+  g.gain.linearRampToValueAtTime(vol,now+.04);
+  g.gain.exponentialRampToValueAtTime(.001,now+dur);
+  o.start(now);o.stop(now+dur);
+}
+function startMusic(){
+  if(!audioCtx){audioCtx=new(window.AudioContext||window.webkitAudioContext)();}
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  musicOn=true;
+  if(melInterval)clearInterval(melInterval);
+  melInterval=setInterval(()=>{
+    const note=MELODY[melIdx%MELODY.length];
+    const bass=BASS[melIdx%BASS.length];
+    playNote(note,.5,.055,'sine');
+    playNote(bass,.9,.03,'triangle');
+    if(melIdx%2===0)playNote(note*2,.25,.02,'sine');
+    melIdx++;
+  },550);
+  $('mBtn').textContent='🔇';$('mBtn').title='Stop music';
+}
+function stopMusic(){
+  musicOn=false;if(melInterval)clearInterval(melInterval);
+  $('mBtn').textContent='🎵';$('mBtn').title='Play music';
+}
+$('mBtn').addEventListener('click',()=>{
+  if(musicOn)stopMusic();
+  else{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();startMusic();}
+});
+
+// ════════════════════════════════════════
+// ─── NAVIGATION
+// ════════════════════════════════════════
+const navDefs=[
+  {id:'sec-hero',icon:'💻',label:'Hero'},
+  {id:'sec-cr',icon:'🖥️',label:'Coding Room'},
+  {id:'sec-timeline',icon:'📜',label:'Timeline'},
+  {id:'sec-term',icon:'>_',label:'Terminal'},
+  {id:'sec-games',icon:'🎮',label:'Games'},
+  {id:'sec-reasons',icon:'💜',label:'Reasons'},
+  {id:'sec-walk',icon:'🚶',label:'Walk'},
+  {id:'sec-garden',icon:'🌸',label:'Garden'},
+  {id:'sec-mood',icon:'📌',label:'Mood Board'},
+  {id:'sec-email',icon:'💌',label:'Write Back'},
+  {id:'sec-editor',icon:'🖥️',label:'Code'},
+  {id:'sec-final',icon:'🚀',label:'Final'},
+];
+const navD=$('nav-d'),navM=$('nav-m');
+navDefs.forEach(({id,icon,label},i)=>{
+  [navD,navM].forEach((nav,ni)=>{
+    const d=document.createElement('div');
+    d.className=`ni${i===0?' act':''}`;d.dataset.sid=id;
+    d.innerHTML=`${icon}${ni===0?`<span class="ntt">${label}</span>`:''}`;
+    d.addEventListener('click',()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'}));
+    nav.appendChild(d);
+  });
+});
+const secs=document.querySelectorAll('section');
+window.addEventListener('scroll',()=>{
+  let cur=0;
+  secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight/2)cur=i;});
+  document.querySelectorAll('.ni').forEach(ni=>{
+    ni.classList.toggle('act',ni.dataset.sid===navDefs[cur]?.id);
+  });
+});
+
+// ════════════════════════════════════════
+// ─── BOOT SEQUENCE
+// ════════════════════════════════════════
+const bootLines=[
+  '<span style="color:#b06cfc">> Initializing SHARON.EXE...</span>',
+  '> Loading <span style="color:#ff69b4">friendship_module.js</span>... <span style="color:#00ff87">[OK]</span>',
+  '> Loading <span style="color:#ff69b4">8_months_of_memories.json</span>... <span style="color:#00ff87">[OK]</span>',
+  '> Loading <span style="color:#ff69b4">inside_jokes.db</span>... <span style="color:#00ff87">[OK]</span>',
+  '> Loading <span style="color:#ff69b4">mutual_curiosity_engine.py</span>... <span style="color:#00ff87">[OK]</span>',
+  '> Loading <span style="color:#ff69b4">tech_talks.log</span>... <span style="color:#00ff87">[OK]</span>',
+  '> Compiling <span style="color:#ff69b4">gratitude.cpp</span>... <span style="color:#00ff87">[OK]</span>',
+  '> Loading <span style="color:#ff69b4">girlish_vibes.css</span>... <span style="color:#00ff87">[OK]</span>',
+  '> All systems ready. <span style="color:#ffd700">Launching... ✨</span>',
+];
+let bIdx=0;
+const bInt=setInterval(()=>{
+  if(bIdx<bootLines.length){
+    $('bootT').innerHTML+=bootLines[bIdx]+'<br>';
+    $('bootT').scrollTop=9999;bIdx++;
+    $('bootBar').style.width=(bIdx/bootLines.length*100)+'%';
+  }else{
+    clearInterval(bInt);
+    $('bootT').innerHTML+='<br><span style="color:#ffd700;font-size:1.05rem;font-family:\'Dancing Script\',cursive">"SHARON.EXE — Built by Vinnius, for the girl who makes coding feel less lonely."</span><br>';
+    $('bootLaunch').style.display='inline-block';
+    $('bootBar').style.width='100%';
+  }
+},480);
+$('bootLaunch').addEventListener('click',()=>{
+  startMusic();
+  const mC=$('matTrans');mC.width=innerWidth;mC.height=innerHeight;mC.style.opacity='1';
+  const mX=mC.getContext('2d');
+  const drops=Array(Math.floor(mC.width/16)).fill(1);
+  let frames=0;
+  const mInt=setInterval(()=>{
+    mX.fillStyle='rgba(0,0,0,.1)';mX.fillRect(0,0,mC.width,mC.height);
+    mX.fillStyle='#ff69b4';mX.font='15px "Fira Code",monospace';
+    drops.forEach((d,i)=>{
+      mX.fillText('01'[Math.floor(Math.random()*2)],i*16,d*15);
+      if(d*15>mC.height&&Math.random()>.975)drops[i]=0;drops[i]++;
+    });
+    frames++;
+    if(frames>95){clearInterval(mInt);$('boot').style.display='none';mC.style.opacity='0';}
+  },16);
+});
+
+// ════════════════════════════════════════
+// ─── HERO
+// ════════════════════════════════════════
+const hC=$('heroC'),hX=hC.getContext('2d');
+function sizeHero(){hC.width=$('heroWrap').clientWidth;hC.height=$('heroWrap').clientHeight;}
+sizeHero();window.addEventListener('resize',sizeHero);
+let hT=0;
+// Pre-gen shimmer chars for each letter
+const LETTERS='SHARON'.split('');
+const shimmerChars=LETTERS.map(()=>Array.from({length:20},()=>({
+  ox:(Math.random()-.5)*50,oy:(Math.random()-.5)*40,ch:CC[Math.floor(Math.random()*CC.length)]
+})));
+function drawHero(){
+  hX.clearRect(0,0,hC.width,hC.height);
+  const cw=hC.width,ch=hC.height,cx=cw/2,cy=ch/2;
+  const lw=Math.min(65,cw/LETTERS.length*1.1);
+  const tw=LETTERS.length*lw,sx=cx-tw/2+lw/2;
+  LETTERS.forEach((l,i)=>{
+    const x=sx+i*lw,glow=.6+Math.sin(hT*.05+i*.6)*.4;
+    hX.save();
+    hX.shadowColor=i%2===0?'#ff69b4':'#b06cfc';hX.shadowBlur=25*glow;
+    hX.fillStyle=i%2===0?`rgba(255,105,180,${glow})`:`rgba(176,108,252,${glow})`;
+    hX.font=`bold ${lw*.85}px 'Space Grotesk',sans-serif`;hX.textAlign='center';
+    hX.fillText(l,x,cy+Math.sin(hT*.08+i*.5)*6);
+    hX.restore();
+    // static shimmer chars (no random in loop)
+    shimmerChars[i].forEach(sc=>{
+      const a=.1+Math.sin(hT*.06+i+sc.ox)*.1;
+      hX.fillStyle=`rgba(212,170,255,${Math.max(0,a)})`;
+      hX.font='8px "Fira Code",monospace';hX.textAlign='left';
+      hX.fillText(sc.ch,x+sc.ox,cy+sc.oy);
+    });
+  });
+  hT++;requestAnimationFrame(drawHero);
+}
+drawHero();
+// Typewriter
+const heroLines=[
+  "The girl who turns every boring conversation into a masterclass in curiosity.",
+  "You've been there for 8 months.",
+  "Through the late nights. The debugging sessions. The random 2AM tech discoveries.",
+  "This website is me saying: I see you. And I'm grateful you're in my world. 💜",
+];
+let hlIdx=0,hcIdx=0,hCurLine='';
+function typeHero(){
+  if(hlIdx<heroLines.length){
+    if(hcIdx<heroLines[hlIdx].length){
+      hCurLine+=heroLines[hlIdx][hcIdx];
+      $('heroType').innerHTML=hCurLine+'<span class="blink">▌</span>';
+      hcIdx++;setTimeout(typeHero,38);
+    }else{
+      $('heroType').innerHTML=hCurLine+'<br>';
+      hlIdx++;hcIdx=0;hCurLine='';setTimeout(typeHero,700);
+    }
+  }else{$('heroEnter').style.display='inline-block';}
+}
+setTimeout(typeHero,2200);
+$('heroEnter').addEventListener('click',()=>{
+  confetti({particleCount:220,spread:110,colors:['#ff69b4','#b06cfc','#ffd700','#00e5ff']});
+  document.getElementById('sec-cr').scrollIntoView({behavior:'smooth'});
+});
+
+// ════════════════════════════════════════
+// ─── CODING ROOM CANVAS (FIXED - no random in loop)
+// ════════════════════════════════════════
+const crCanvas=$('crC'),crX=crCanvas.getContext('2d');
+let crW=0,crH=0,crT=0,crBI=0,crBT=0;
+// Pre-generate stable random values
+const crStars=starData.map(s=>({x:s.x,y:s.y*0.3+0.02,pulse:Math.random()*Math.PI*2}));
+const crFairyX=Array.from({length:10},(_,i)=>0.08+i*0.085);
+const termTextLines=['> compiling sharon.js','> running tests...','> all tests passed ✓','> pushing to main','> deploying...'];
+let termScrollY=0;
+const bubblesData=[
+  {v:"Wait... I think I fixed it!",s:"Show me the error first 🙄"},
+  {v:"This API is broken",s:"Did you read the docs?"},
+  {v:"I'm a genius",s:"You googled it 😂"},
+  {v:"Want to see my new project?",s:"Obviously yes!!!"},
+  {v:"Thanks for always being here",s:"Always. Now focus 💙"},
+];
+function sizeCR(){
+  crW=crCanvas.parentElement.clientWidth;crH=innerWidth<768?360:500;
+  crCanvas.width=crW;crCanvas.height=crH;
+}
+sizeCR();window.addEventListener('resize',sizeCR);
+// Rounded rect polyfill
+function rRect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+function drawCR(){
+  if(!crW){requestAnimationFrame(drawCR);return;}
+  crX.clearRect(0,0,crW,crH);
+  // Room background
+  const rg=crX.createRadialGradient(crW*.5,crH*.4,crW*.05,crW*.5,crH*.5,crW*.75);
+  rg.addColorStop(0,'#14102a');rg.addColorStop(1,'#050510');
+  crX.fillStyle=rg;crX.fillRect(0,0,crW,crH);
+  // Window with city
+  crX.fillStyle='#07070f';crX.fillRect(crW*.63,crH*.04,crW*.22,crH*.38);
+  crX.strokeStyle='#2a2a4a';crX.lineWidth=2;crX.strokeRect(crW*.63,crH*.04,crW*.22,crH*.38);
+  crX.strokeStyle='#2a2a4a';crX.lineWidth=1;
+  crX.beginPath();crX.moveTo(crW*.74,crH*.04);crX.lineTo(crW*.74,crH*.42);crX.stroke();
+  crX.beginPath();crX.moveTo(crW*.63,crH*.22);crX.lineTo(crW*.85,crH*.22);crX.stroke();
+  // City lights (stable positions from starData)
+  crStars.forEach((s,i)=>{
+    const twink=.4+Math.sin(crT*.04+s.pulse)*.5;
+    crX.fillStyle=`rgba(255,220,150,${twink*.7})`;
+    crX.fillRect(crW*.64+s.x*crW*.2,crH*.05+s.y*crH*.35,2,3);
+  });
+  // Desk
+  crX.fillStyle='#3d2b1f';crX.fillRect(crW*.04,crH*.56,crW*.92,crH*.08);
+  crX.fillStyle='#5c3a2e';crX.fillRect(crW*.04,crH*.545,crW*.92,crH*.018);
+  // Monitor 1 (Vinnius - left)
+  const m1x=crW*.08,m1y=crH*.18,m1w=crW*.27,m1h=crH*.35;
+  crX.fillStyle='#1a1a2e';rRect(crX,m1x,m1y,m1w,m1h,8);crX.fill();
+  crX.fillStyle='#000';crX.fillRect(m1x+m1w*.04,m1y+m1h*.05,m1w*.92,m1h*.85);
+  // Terminal scrolling (stable - cycle through preset lines)
+  const termLine=termTextLines[Math.floor(crT*.02)%termTextLines.length];
+  for(let j=0;j<7;j++){
+    const alpha=j<6?.6:.3+Math.sin(crT*.1)*.3;
+    crX.fillStyle=`rgba(0,255,135,${alpha})`;
+    crX.font=`${crW*.012}px 'Fira Code',monospace`;
+    crX.fillText(j===6?termLine:termTextLines[j%termTextLines.length],m1x+m1w*.06,m1y+m1h*.2+j*m1h*.12);
+  }
+  // Monitor 2 (Sharon - right)
+  const m2x=crW*.44,m2y=crH*.18,m2w=crW*.27,m2h=crH*.35;
+  crX.fillStyle='#1a1a2e';rRect(crX,m2x,m2y,m2w,m2h,8);crX.fill();
+  crX.fillStyle='#000';crX.fillRect(m2x+m2w*.04,m2y+m2h*.05,m2w*.92,m2h*.85);
+  // IDE colors (cycle, not random)
+  const ideColors=['#ff79c6','#50fa7b','#8be9fd','#ffb86c','#bd93f9','#f1fa8c'];
+  for(let j=0;j<6;j++){
+    const ci=Math.floor((crT*.015+j))%ideColors.length;
+    const lw=m2w*(.4+Math.sin(crT*.02+j)*.25);
+    crX.fillStyle=ideColors[ci];
+    crX.fillRect(m2x+m2w*.06,m2y+m2h*.15+j*m2h*.13,lw,m2h*.07);
+  }
+  // Character 1: Vinnius
+  const vx=crW*.21,vy=crH*.42;
+  crX.fillStyle='#5c2e1a';crX.beginPath();crX.arc(vx,vy,crW*.023,0,Math.PI*2);crX.fill();
+  crX.fillStyle='#1a1a1a';crX.beginPath();crX.arc(vx,vy-crW*.007,crW*.026,0,Math.PI*2);crX.fill();
+  crX.fillStyle='#4a2a1a';crX.fillRect(vx-crW*.018,vy+crW*.018,crW*.036,crH*.1);
+  crX.fillStyle='#fff';
+  crX.font=`${crW*.009}px 'Space Grotesk',sans-serif`;crX.textAlign='center';
+  crX.fillText('TechGlobal',vx,vy+crW*.04);crX.textAlign='start';
+  // typing hands
+  const vHand=crH*.06+Math.sin(crT*.25)*5;
+  crX.strokeStyle='#5c2e1a';crX.lineWidth=3;
+  crX.beginPath();crX.moveTo(vx-crW*.01,vy+crH*.04);crX.lineTo(vx-crW*.01,vy+vHand);crX.stroke();
+  crX.beginPath();crX.moveTo(vx+crW*.01,vy+crH*.04);crX.lineTo(vx+crW*.01,vy+vHand+3);crX.stroke();
+  // Character 2: Sharon
+  const sx=crW*.57,sy=crH*.42;
+  crX.fillStyle='#d4956b';crX.beginPath();crX.arc(sx,sy,crW*.022,0,Math.PI*2);crX.fill();
+  // Natural hair (afro style - smooth arcs, no random)
+  crX.fillStyle='#2a1a0a';
+  crX.beginPath();crX.arc(sx,sy-crW*.015,crW*.03,0,Math.PI*2);crX.fill();
+  crX.beginPath();crX.arc(sx-crW*.015,sy-crW*.01,crW*.02,0,Math.PI*2);crX.fill();
+  crX.beginPath();crX.arc(sx+crW*.015,sy-crW*.01,crW*.02,0,Math.PI*2);crX.fill();
+  crX.beginPath();crX.arc(sx,sy-crW*.025,crW*.018,0,Math.PI*2);crX.fill();
+  crX.fillStyle='#c47a5a';crX.fillRect(sx-crW*.016,sy+crW*.018,crW*.032,crH*.1);
+  // eyes
+  crX.fillStyle='#fff';
+  crX.beginPath();crX.arc(sx-crW*.007,sy,crW*.003,0,Math.PI*2);crX.fill();
+  crX.beginPath();crX.arc(sx+crW*.007,sy,crW*.003,0,Math.PI*2);crX.fill();
+  // thinking tilt
+  crX.save();crX.translate(sx,sy);crX.rotate(Math.sin(crT*.03)*.06);
+  crX.fillStyle='#2a1a0a';crX.fillRect(-1,-crW*.028,2,crW*.008);crX.restore();
+  // Sharon hands
+  crX.strokeStyle='#c47a5a';crX.lineWidth=3;
+  const sHand=crH*.06+Math.sin(crT*.25+1)*4;
+  crX.beginPath();crX.moveTo(sx-crW*.009,sy+crH*.04);crX.lineTo(sx-crW*.009,sy+sHand);crX.stroke();
+  // Cat (stable walk using sine, not random)
+  const catX=crW*.35+Math.sin(crT*.025)*crW*.07;
+  const catY=crH*.545;
+  crX.fillStyle='#7a7a9a';
+  crX.beginPath();crX.arc(catX,catY,crW*.013,0,Math.PI*2);crX.fill();
+  crX.beginPath();crX.arc(catX-crW*.009,catY-crW*.016,crW*.007,0,Math.PI*2);crX.fill();
+  crX.beginPath();crX.arc(catX+crW*.009,catY-crW*.016,crW*.007,0,Math.PI*2);crX.fill();
+  crX.fillStyle='#b06cfc';
+  crX.beginPath();crX.arc(catX-crW*.004,catY,crW*.0025,0,Math.PI*2);crX.fill();
+  crX.beginPath();crX.arc(catX+crW*.004,catY,crW*.0025,0,Math.PI*2);crX.fill();
+  // Cat hover easter egg flag
+  crCanvas._catX=catX;crCanvas._catY=catY;crCanvas._catR=crW*.013;
+  // Mugs (stable)
+  crX.fillStyle='#8B4513';crX.fillRect(crW*.32,crH*.51,crW*.024,crH*.04);
+  crX.fillStyle='#a05040';crX.fillRect(crW*.62,crH*.51,crW*.024,crH*.04);
+  // Steam (sine not random)
+  for(let s=0;s<3;s++){
+    const sy2=crH*.49-s*crH*.025+Math.sin(crT*.08+s)*.5*4;
+    crX.fillStyle=`rgba(255,255,255,${.12+Math.sin(crT*.06+s)*.06})`;
+    crX.beginPath();crX.arc(crW*.333,sy2,crW*.0045,0,Math.PI*2);crX.fill();
+    crX.beginPath();crX.arc(crW*.633,sy2-2,crW*.0045,0,Math.PI*2);crX.fill();
+  }
+  // Fairy lights (stable positions)
+  crFairyX.forEach((fx,i)=>{
+    const fy=crH*.08+Math.sin(crT*.06+i)*.5*5;
+    const a=.5+Math.sin(crT*.07+i)*.45;
+    crX.fillStyle=`rgba(255,215,0,${a})`;
+    crX.beginPath();crX.arc(crW*fx,fy,crW*.0038,0,Math.PI*2);crX.fill();
+    // string
+    if(i<crFairyX.length-1){
+      crX.strokeStyle='rgba(255,215,0,.2)';crX.lineWidth=1;
+      crX.beginPath();crX.moveTo(crW*fx,fy);crX.lineTo(crW*crFairyX[i+1],fy+2);crX.stroke();
+    }
+  });
+  // Post-it notes
+  crX.fillStyle='rgba(255,240,100,.85)';
+  rRect(crX,crW*.365,crH*.23,crW*.065,crH*.08,3);crX.fill();
+  crX.fillStyle='#333';crX.font=`${crW*.009}px 'Fira Code',monospace`;crX.textAlign='center';
+  crX.fillText('TODO:',crW*.398,crH*.265);crX.fillText('fix bug 🐛',crW*.398,crH*.285);
+  crX.fillStyle='rgba(180,220,255,.85)';
+  rRect(crX,crW*.43,crH*.245,crW*.065,crH*.07,3);crX.fill();
+  crX.fillStyle='#333';crX.fillText('// WORKS??',crW*.463,crH*.285);
+  crX.textAlign='start';
+  // Speech bubble (timed switch)
+  crBT++;if(crBT>240){crBT=0;crBI=(crBI+1)%bubblesData.length;}
+  const bb=bubblesData[crBI];
+  crX.fillStyle='rgba(14,14,28,.92)';crX.strokeStyle='#b06cfc';crX.lineWidth=1.5;
+  rRect(crX,crW*.15,crH*.04,crW*.7,crH*.11,10);crX.fill();crX.stroke();
+  crX.fillStyle='#ffd700';crX.font=`${crW*.013}px 'Space Grotesk',sans-serif`;crX.textAlign='center';
+  crX.fillText(`V: "${bb.v}"`,crW*.5,crH*.09);
+  crX.fillStyle='#ff69b4';
+  crX.fillText(`S: "${bb.s}"`,crW*.5,crH*.125);crX.textAlign='start';
+  crT++;requestAnimationFrame(drawCR);
+}
+drawCR();
+// Cat hover
+crCanvas.addEventListener('mousemove',e=>{
+  const r=crCanvas.getBoundingClientRect();
+  const mx=(e.clientX-r.left)*(crCanvas.width/r.width);
+  const my=(e.clientY-r.top)*(crCanvas.height/r.height);
+  const cx=crCanvas._catX,cy=crCanvas._catY,cr2=crCanvas._catR;
+  if(cx&&Math.hypot(mx-cx,my-cy)<cr2*2){
+    // show meow bubble
+    if(!crCanvas._meow){
+      crCanvas._meow=true;
+      setTimeout(()=>crCanvas._meow=false,1500);
+    }
+  }
+});
+
+// ════════════════════════════════════════
+// ─── TIMELINE
+// ════════════════════════════════════════
+const commits=[
+  {hash:'a3f92b1',mon:'Month 1',date:'The beginning',
+   msg:'feat: add Sharon to life — first conversation, immediately felt like we\'d been friends forever',
+   extra:'I knew within the first conversation this friendship was different. You listened like it mattered.'},
+  {hash:'b7c4e22',mon:'Month 2',msg:'fix: loneliness bug — Sharon appeared and suddenly coding alone felt optional',
+   extra:'Having someone who actually wanted to hear about my projects changed everything.'},
+  {hash:'c9d1f33',mon:'Month 3',msg:'feat: add tech-talk sessions — she asked questions that made me think harder',
+   extra:'Your questions weren\'t small talk. They were real. They made me better at explaining.'},
+  {hash:'d4a8b44',mon:'Month 4',msg:'refactor: perspective updated — her curiosity about new tech rewired how I explain things',
+   extra:'You made me realize that good explanations matter. That someone out there actually wants to understand.'},
+  {hash:'e2f3c55',mon:'Month 5',msg:'feat: add reliability module — she showed up consistently, no conditions, no drama',
+   extra:'Consistency is the rarest form of kindness. You proved that month after month.'},
+  {hash:'f8b2a66',mon:'Month 6',msg:'perf: emotional performance improved — having Sharon around makes everything lighter',
+   extra:'Even the hard days felt manageable because I knew I had someone real in my corner.'},
+  {hash:'g1c9d77',mon:'Month 7',msg:'feat: add someone who gets it — understands both the code and the person writing it',
+   extra:'You get the tech AND the human behind it. That combination is almost impossible to find.'},
+  {hash:'h5e7f88',mon:'Month 8',msg:'tag: v8.0.0-stable — 8 months. Still the same Sharon. Dependable. Curious. Real.',
+   extra:'Eight months and you\'re still here. Still asking questions. Still being you. That\'s everything. 💜'},
+];
+const tlC=$('tlContainer');
+commits.forEach((c,i)=>{
+  const d=document.createElement('div');
+  d.className='commit-card';d.style.borderLeftColor=i%2===0?'var(--pink)':'var(--lav)';
+  d.innerHTML=`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+    <span class="gbadge gbadge-pink">${c.hash}</span>
+    <span class="gbadge gbadge-purple">${c.mon}</span>
+    ${c.date?`<span class="gbadge gbadge-cyan">${c.date}</span>`:''}
+  </div>
+  <div style="font-size:.85rem;color:#e0d0ff">${c.msg}</div>
+  <div class="commit-extra">🌸 ${c.extra}</div>`;
+  tlC.appendChild(d);
+});
+
+// ════════════════════════════════════════
+// ─── INTERACTIVE TERMINAL (FIXED)
+// ════════════════════════════════════════
+const TB=$('termBody'),TI=$('termIn');
+function tPrint(html){TB.innerHTML+=html;TB.scrollTop=9999;}
+tPrint('<span style="color:#b06cfc">Welcome to SHARON.EXE terminal. 💜</span><br>');
+tPrint('<span style="color:#888">Type <span style="color:#ff69b4">help</span> to see available commands.<br><br></span>');
+const cmds={
+  help:`Available commands:<br><span style="color:#ff69b4">whoami · about sharon · skills --list · memories --top5 · gratitude --send · sudo make friend · hug</span><br>`,
+  whoami:`> Loading Sharon's profile...<br><span style="color:#d4aaff">
+  Name: Sharon<br>
+  Role: Best Friend | Curious Developer | Chief Question Asker<br>
+  Status: <span style="color:#00ff87">IRREPLACEABLE</span><br>
+  Uptime: 8 months, zero downtime<br>
+  Trust level: <span style="color:#ffd700">ROOT ACCESS</span><br>
+  Vibe: <span style="color:#ff69b4">Girlish 🌸 + Techy 💻 + Real 💜</span>
+  </span>`,
+  'about sharon':`> Processing...<br><span style="color:#d4aaff">
+  Sharon is one of those rare people who makes you want to explain things properly.<br>
+  When you share something new with her, she doesn't just nod — she digs in.<br>
+  She asks the follow-up questions. The real ones.<br>
+  She's curious about tech AND kind with people. That's rare.<br>
+  That makes her the best kind of person to share ideas with. 💜</span>`,
+  'skills --list':`> Scanning Sharon's skillset...<br><span style="color:#00ff87">
+  [████████] Curiosity.............. EXCEPTIONAL<br>
+  [████████] Listening.............. GENUINELY RARE<br>
+  [███████░] Technical appetite...... HIGH<br>
+  [████████] Loyalty................ MAX LEVEL<br>
+  [████████] Being there............ ALWAYS<br>
+  [███████░] Asking good questions... ADVANCED<br>
+  [██████░░] Patience (with me)..... IMPRESSIVE<br>
+  [████████] Girlish energy 🌸....... BEAUTIFUL</span>`,
+  'memories --top5':`> Retrieving best memories...<br><span style="color:#d4aaff">
+  [1] 🌸 The first conversation that didn't feel like small talk<br>
+  [2] 💜 When she kept up with a technical explanation without flinching<br>
+  [3] ✨ Every time I said "let me show you" and she said "yes, show me"<br>
+  [4] 💙 The random check-ins that cost nothing but mean everything<br>
+  [5] 🚀 The fact that 8 months later, she's still here</span>`,
+  'gratitude --send':`> Composing message...<br><span style="color:#00ff87">
+  To: Sharon<br>From: Vinnius<br>Subject: Thank you<br>
+  Body: You make this whole journey feel shared. That's rare. That matters.<br>
+  Status: <span style="color:#ff69b4">DELIVERED TO HER HEART ✓ 💜</span></span>`,
+  'sudo make friend':`> [sudo] password for vinnius: ••••••••<br><span style="color:#d4aaff">
+  Building friendship... done.<br>
+  Warning: This friendship is already compiled and running.<br>
+  Sharon.exe has been in memory for 8 months.<br>
+  No reinstallation needed. <span style="color:#00ff87">✓</span><br>
+  No uninstall option available. 💜</span>`,
+  hug:`<span style="color:#ff69b4;font-size:1.2rem">
+  ░░░░░░░░░░░░░░░░░░░░░░░░░<br>
+  ░░░░░ 🌸 HUG DELIVERED 🌸 ░░░░░<br>
+  ░░░░░░░░░░░░░░░░░░░░░░░░░<br>
+  Vinnius sends a virtual hug from Murang'a. 💜</span>`,
+};
+TI.addEventListener('keypress',e=>{
+  if(e.key!=='Enter')return;
+  const raw=TI.value.trim();const cmd=raw.toLowerCase();
+  tPrint(`<span style="color:#ff69b4">vinnius@techglobal:~$ </span><span style="color:#fff">${raw}</span><br>`);
+  const resp=cmds[cmd]||`> bash: '${raw}': command not found<br><span style="color:#888">But Sharon would probably Google it and figure it out. That's her thing. 🌸</span>`;
+  // Typewriter for response
+  let ri=0;const span=document.createElement('span');span.style.color='#d4d4d4';TB.appendChild(span);
+  const plain=resp.replace(/<[^>]+>/g,'');const full=resp;let built='';let plainIdx=0;
+  const iv=setInterval(()=>{
+    if(plainIdx<plain.length){plainIdx++;
+      // find how many HTML chars correspond to next visible char
+      while(built.length<full.length&&(full[built.length]==='<'||plainIdx>plain.length)){
+        if(full[built.length]==='<'){while(built.length<full.length&&full[built.length]!=='>')built+=full[built.length];built+=full[built.length]??'';}
+        else{built+=full[built.length]??'';break;}
+      }
+      built+=full[built.length]??'';
+      span.innerHTML=built;TB.scrollTop=9999;
+    }else{clearInterval(iv);TB.innerHTML+='<br>';TB.scrollTop=9999;}
+  },12);
+  TI.value='';TB.scrollTop=9999;
+});
+
+// ════════════════════════════════════════
+// ─── GAMES (FULLY FUNCTIONAL)
+// ════════════════════════════════════════
+const GA=$('game-area');
+const bugChallenges=[
+  {code:'function greet(name) {\n  console.log("Hello " + name)\n  return "Done"\n}',bug:1,fix:'Missing semicolon after console.log!'},
+  {code:'const arr = [1, 2, 3;\nconsole.log(arr.length);',bug:0,fix:'Wrong bracket — should be ] not ;'},
+  {code:'let x = 10\nif (x = 5) {\n  console.log("five")\n}',bug:1,fix:'Assignment = instead of comparison =='},
+  {code:'function sum(a, b {\n  return a + b;\n}',bug:0,fix:'Missing closing ) in function parameters!'},
+  {code:'const name = "Sharon"\nconsole.logg(name);',bug:1,fix:'Typo: logg should be log'},
+];
+const flashWords=[
+  {w:'API',t:true},{w:'cloudware',t:false},{w:'mutex',t:true},{w:'loopberry',t:false},
+  {w:'Docker',t:true},{w:'stackwave',t:false},{w:'regex',t:true},{w:'pixelgate',t:false},
+  {w:'async',t:true},{w:'datahorn',t:false},{w:'webhook',t:true},{w:'webify',t:false},
+  {w:'useState',t:true},{w:'framify',t:false},{w:'recursion',t:true},{w:'codeberry',t:false},
+];
+const typeSnips=[
+  "const sharon = new BestFriend({ curious: true, loyal: true, realOne: true });",
+  "function gratitude() { return 'Thanks for 8 months of real friendship'; }",
+  "if (sharon.isHere) { vinnius.feels.alone = false; }",
+  "const friendship = sharon.level >= 100 ? 'irreplaceable' : 'growing';",
+];
+const quizQ=[
+  {q:"What's Vinnius's love language?",opts:["Words of affirmation","Acts of service","All of the above"],c:2},
+  {q:"What does Vinnius think about when he can't sleep?",opts:["Code 💻","You 💜","Food 🍕"],c:1},
+  {q:"How many times a day does he think about Sharon?",opts:["10 times","100 times","Infinite times"],c:2},
+  {q:"What does he value most in Sharon?",opts:["Her curiosity","Her kindness","Both — and so much more"],c:2},
+  {q:"What does he call this 8-month streak?",opts:["Lucky","A gift","Evidence that good people exist"],c:2},
+];
+let gState={};
+function launchGame(type){
+  GA.innerHTML='';gState={type,round:0,score:0};
+  const inner=document.createElement('div');inner.className='garea-inner';GA.appendChild(inner);
+  if(type==='debug')renderDebug(inner);
+  else if(type==='flash')renderFlash(inner);
+  else if(type==='type')renderType(inner);
+  else if(type==='quiz')renderQuiz(inner);
+}
+function renderDebug(el){
+  if(gState.round>=5){el.innerHTML=`<div style="text-align:center;padding:20px"><div style="font-size:3rem">🎉</div><div style="font-family:'Dancing Script',cursive;font-size:1.5rem;color:var(--gold)">Sharon found ${gState.score}/5 bugs!</div><div style="color:var(--lav);margin-top:8px">Vinnius would've googled all of them 😂</div><button class="gbtn gbtn-glow" style="margin-top:14px" onclick="launchGame('debug')">Play Again</button></div>`;return;}
+  const b=bugChallenges[gState.round];
+  el.innerHTML=`<div style="color:var(--pink);font-family:'Fira Code',monospace;font-size:.8rem;margin-bottom:12px">🐛 Round ${gState.round+1}/5 — Click the buggy line! (${b.fix})</div>
+  <div class="gcode">${b.code.split('\n').map((l,i)=>`<div class="gcode-line${i===b.bug?' buggy':''}" data-bug="${i===b.bug}" onclick="checkDebug(this,${i===b.bug})">${l}</div>`).join('')}</div>
+  <div id="debugMsg" style="margin-top:10px;min-height:28px"></div>`;
+  window.checkDebug=(el,isBug)=>{
+    const msg=$('debugMsg');
+    if(isBug){
+      el.style.background='rgba(0,255,135,.2)';el.style.color='var(--green)';
+      msg.innerHTML=`<span style="color:var(--green)">✅ Correct! +10 points</span>`;
+      gState.score++;confetti({particleCount:30,spread:40,colors:['#ff69b4','#00ff87']});
+    }else{
+      el.style.background='rgba(255,0,110,.2)';
+      msg.innerHTML=`<span style="color:var(--hot)">❌ Not quite — try another line!</span>`;return;
+    }
+    gState.round++;setTimeout(()=>renderDebug(el.closest('.garea-inner')),800);
+  };
+}
+function renderFlash(el){
+  if(gState.round>=10){
+    const pct=Math.round(gState.score/10*100);
+    el.innerHTML=`<div style="text-align:center;padding:20px"><div style="font-size:3rem">🌸</div><div style="font-family:'Dancing Script',cursive;font-size:1.5rem;color:var(--gold)">Tech IQ: ${pct}%</div><div style="color:var(--lav);margin-top:8px">${pct>=80?'Sharon\'s basically a developer at this point 😮':'Keep exploring — curiosity is already 100% ✨'}</div><button class="gbtn gbtn-glow" style="margin-top:14px" onclick="launchGame('flash')">Play Again</button></div>`;return;
+  }
+  const word=flashWords[gState.round%flashWords.length];
+  el.innerHTML=`<div style="text-align:center"><div style="color:var(--lav);font-family:'Fira Code',monospace;font-size:.75rem;margin-bottom:12px">Round ${gState.round+1}/10 — Tech term or made-up word?</div>
+  <div class="flash-word">${word.w}</div>
+  <div style="display:flex;gap:12px;justify-content:center;margin-top:16px">
+    <button class="gbtn gbtn-glow" id="fBtnT">TECH TERM 💻</button>
+    <button class="gbtn gbtn-cyan" id="fBtnF">NOT TECH 🚫</button>
+  </div><div id="flashMsg" style="margin-top:14px;min-height:30px;text-align:center"></div></div>`;
+  function answer(isT){
+    const correct=isT===word.t;
+    const msg=$('flashMsg');
+    msg.innerHTML=correct?`<span style="color:var(--green)">✅ Correct! "${word.w}" ${word.t?'IS':'IS NOT'} a tech term</span>`:`<span style="color:var(--hot)">❌ "${word.w}" ${word.t?'IS':'IS NOT'} a tech term!</span>`;
+    if(correct){gState.score++;confetti({particleCount:20,spread:30,colors:['#ff69b4','#b06cfc']});}
+    $('fBtnT').disabled=$('fBtnF').disabled=true;
+    gState.round++;setTimeout(()=>renderFlash(el),900);
+  }
+  $('fBtnT').addEventListener('click',()=>answer(true));
+  $('fBtnF').addEventListener('click',()=>answer(false));
+}
+let typeStart=0;
+function renderType(el){
+  if(gState.round>=typeSnips.length){
+    el.innerHTML=`<div style="text-align:center;padding:20px"><div style="font-size:3rem">💜</div><div style="font-family:'Dancing Script',cursive;font-size:1.5rem;color:var(--gold)">Friendship compiled! ${gState.score} WPM average</div><div style="color:var(--lav);margin-top:8px">Sharon's fingers are as fast as her curiosity.</div><button class="gbtn gbtn-glow" style="margin-top:14px" onclick="launchGame('type')">Play Again</button></div>`;return;
+  }
+  const snip=typeSnips[gState.round];
+  el.innerHTML=`<div style="color:var(--lav);font-size:.75rem;font-family:'Fira Code',monospace;margin-bottom:10px">Round ${gState.round+1}/${typeSnips.length} — Type the code below exactly:</div>
+  <div class="gcode" style="margin-bottom:12px">${snip}</div>
+  <textarea class="type-input" id="typeIn" placeholder="Start typing..."></textarea>
+  <div id="typeInfo" style="margin-top:8px;display:flex;justify-content:space-between;font-size:.75rem;color:#888"><span id="typeWPM">WPM: —</span><span id="typeAcc">Accuracy: —</span></div>`;
+  typeStart=Date.now();
+  const tIn=$('typeIn');
+  tIn.addEventListener('input',()=>{
+    const elapsed=(Date.now()-typeStart)/60000;
+    const words=tIn.value.trim().split(' ').length;
+    const wpm=elapsed>0?Math.round(words/elapsed):0;
+    const matches=[...tIn.value].filter((c,i)=>c===snip[i]).length;
+    const acc=tIn.value.length>0?Math.round(matches/tIn.value.length*100):100;
+    $('typeWPM').textContent=`WPM: ${wpm}`;$('typeAcc').textContent=`Accuracy: ${acc}%`;
+    if(tIn.value===snip){
+      const finalWPM=Math.round(words/elapsed);gState.score=Math.round((gState.score+finalWPM)/2);
+      tIn.style.borderColor='var(--green)';
+      confetti({particleCount:50,spread:60,colors:['#ff69b4','#b06cfc','#ffd700']});
+      gState.round++;setTimeout(()=>renderType(el),1000);
+    }
+  });
+  tIn.focus();
+}
+function renderQuiz(el){
+  if(gState.round>=quizQ.length){
+    const sc=gState.score;
+    el.innerHTML=`<div style="text-align:center;padding:20px"><div style="font-size:3rem">🌸</div>
+    <div style="font-family:'Dancing Script',cursive;font-size:1.5rem;color:var(--gold)">Score: ${sc}/${quizQ.length}</div>
+    <div style="color:var(--lav);margin-top:8px">${sc===5?"You know him better than he knows himself 😭💜":sc>=3?"Pretty good — you've been paying attention 🌸":"Play again — there's a lot to discover 💜"}</div>
+    <button class="gbtn gbtn-glow" style="margin-top:14px" onclick="launchGame('quiz')">Play Again</button></div>`;
+    if(sc===5)confetti({particleCount:150,spread:90,colors:['#ff69b4','#b06cfc','#ffd700']});
+    return;
+  }
+  const q=quizQ[gState.round];
+  el.innerHTML=`<div class="quiz-prog"><div class="quiz-prog-fill" style="width:${gState.round/quizQ.length*100}%"></div></div>
+  <div style="color:var(--lav);font-size:.9rem;margin-bottom:14px;line-height:1.6">Q${gState.round+1}: ${q.q}</div>
+  ${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="answerQuiz(${i})">${o}</button>`).join('')}
+  <div id="qMsg" style="min-height:28px;margin-top:10px;font-size:.8rem"></div>`;
+  window.answerQuiz=(i)=>{
+    const btns=document.querySelectorAll('.quiz-opt');
+    btns.forEach((b,bi)=>{b.disabled=true;if(bi===q.c)b.classList.add('correct');else if(bi===i&&i!==q.c)b.classList.add('wrong');});
+    const msg=$('qMsg');
+    if(i===q.c){msg.innerHTML=`<span style="color:var(--green)">✅ Yes! 💜</span>`;gState.score++;confetti({particleCount:15,spread:25,colors:['#ff69b4']});}
+    else msg.innerHTML=`<span style="color:var(--hot)">❌ Not quite!</span>`;
+    gState.round++;setTimeout(()=>renderQuiz(el),900);
+  };
+}
+
+// ════════════════════════════════════════
+// ─── 40 REASONS (FIXED transition)
+// ════════════════════════════════════════
+const reasons=[
+  "You ask real questions — not to fill silence, but because you genuinely want the answer.",
+  "Every time I show you something new, you lean in instead of glazing over.",
+  "You remember things I told you weeks ago. That's the rarest kind of listening.",
+  "You make curiosity feel cool again — and I needed to be reminded of that.",
+  "8 months and you've never made me feel like I'm too much. That's a gift.",
+  "Like a good API, you're reliable — I know what I'll get when I call on you.",
+  "You don't pretend to understand — you ask until you actually do. That's intelligence.",
+  "When I say 'let me show you my project', you don't roll your eyes. You pull up a chair.",
+  "You have a talent for making hard things feel approachable just by being enthusiastic.",
+  "Your honesty is like good error messages — direct, useful, never cruel.",
+  "You match my energy for the things I care about. That means more than you know.",
+  "You're the kind of person who improves every room — and every conversation.",
+  "Like version control, you've helped me track who I'm becoming without losing the good parts.",
+  "You ask 'how does that work?' — and then actually listen to the explanation.",
+  "You never made my interests feel niche or weird. You just got curious alongside me.",
+  "You're like good documentation — you make everything clearer and easier to navigate.",
+  "The way you handle new information is inspiring. You don't reject it, you examine it.",
+  "You've never competed with me — only encouraged me. That's a rare friendship feature.",
+  "Like dark mode, you're easy on the eyes and easy on the soul.",
+  "You show up. Consistently. That's the whole thing — that's everything.",
+  "You laugh at the right moments and go quiet at the right ones too.",
+  "You make me want to explain things better because I want you to actually understand.",
+  "You're proof that genuine curiosity is one of the most beautiful qualities a person can have.",
+  "Like a clean codebase, your character is easy to navigate — no hidden bugs.",
+  "You said 'teach me' and meant it. That kind of openness is rare and beautiful.",
+  "You don't need to know everything to appreciate everything — that's wisdom.",
+  "You're the human equivalent of Stack Overflow — somehow always helpful.",
+  "You've made the journey feel less lonely in the most specific, daily way.",
+  "Like a good IDE, you catch things I miss and make me better at what I do.",
+  "You're genuinely happy when I succeed. Not performatively — actually happy.",
+  "You ask follow-up questions. The good ones. The ones that prove you were listening.",
+  "Every time you engage with something I share, it makes me want to keep creating.",
+  "You've never made curiosity feel like a burden — you've made it feel like a superpower.",
+  "You're the kind of person future-me will point to and say 'she was there from the beginning.'",
+  "Like a trusted library, I can depend on you without checking the docs every time.",
+  "You're genuinely interested in growth — yours and the people around you. That radiates.",
+  "You never made my big dreams feel like delusion. You made them feel like direction.",
+  "Like a well-commented function — everything about you is clear and intentional.",
+  "8 months of showing me that being curious and being kind is the best combination a person can have.",
+  "You are, in the most sincere and slightly nerdy way possible, one of the best bugs I never fixed — I just decided to keep you. 💜",
+];
+const rBorders=['#ff69b4','#b06cfc','#00e5ff','#ffd700'];
+reasons.forEach((r,i)=>{
+  const c=document.createElement('div');
+  c.className='rcard';
+  c.style.borderColor=rBorders[i%4];
+  c.style.borderWidth='1px';
+  c.style.borderStyle='solid';
+  c.innerHTML=`<div class="rnum">#${i+1}</div><div class="rtext">${r}</div>`;
+  $('rGrid').appendChild(c);
+});
+const rObs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('show');}),{threshold:.12});
+document.querySelectorAll('.rcard').forEach(c=>rObs.observe(c));
+
+// ════════════════════════════════════════
+// ─── WALK SCENE (FIXED smooth scroll)
+// ════════════════════════════════════════
+const wC=$('walkC'),wX=wC.getContext('2d');
+let wW=0,wH=0,wT=0,bgOff=0,wBI=0,wBT=0;
+// Pre-gen background elements (stable positions)
+const bgEls=[
+  {type:'tree',rx:.12},{type:'tree',rx:.28},{type:'building',rx:.44},
+  {type:'tree',rx:.58},{type:'building',rx:.72},{type:'tree',rx:.86},
+  {type:'tree',rx:.12+1},{type:'building',rx:.28+1},{type:'tree',rx:.44+1},
+  {type:'building',rx:.62+1},{type:'tree',rx:.78+1},{type:'tree',rx:.94+1},
+];
+const wConvo=[
+  {v:'So I built this AI that detects...',s:'Wait — how does it handle edge cases?'},
+  {v:'The MediaPipe coordinates are...',s:'So it\'s like skeletal tracking?'},
+  {v:'Exactly! You\'re getting it fast.',s:'Because you explain it well. 🌸'},
+  {v:'I want to build 30 more projects.',s:'Then let\'s start the next one.'},
+  {v:'You ever get tired of my ideas?',s:'Never. Keep them coming. 💜'},
+];
+function sizeWalk(){
+  wW=wC.parentElement.clientWidth;wH=innerWidth<768?300:400;
+  wC.width=wW;wC.height=wH;
+}
+sizeWalk();window.addEventListener('resize',sizeWalk);
+function drawWalk(){
+  if(!wW){requestAnimationFrame(drawWalk);return;}
+  wX.clearRect(0,0,wW,wH);
+  // Sky gradient
+  const sk=wX.createLinearGradient(0,0,0,wH*.7);
+  sk.addColorStop(0,'#87CEEB');sk.addColorStop(1,'#E8F4FF');
+  wX.fillStyle=sk;wX.fillRect(0,0,wW,wH);
+  // Ground
+  wX.fillStyle='#8BC34A';wX.fillRect(0,wH*.7,wW,wH*.3);
+  wX.fillStyle='#7CB342';wX.fillRect(0,wH*.7,wW,wH*.04);
+  // Sidewalk
+  wX.fillStyle='#C8C8C8';wX.fillRect(0,wH*.68,wW,wH*.05);
+  // FIXED smooth scrolling background
+  bgOff=(bgOff+0.7)%(wW);
+  bgEls.forEach(el=>{
+    const rawX=el.rx*wW-bgOff;
+    // wrap smoothly
+    const ex=((rawX%wW)+wW)%wW;
+    const ey=el.type==='tree'?wH*.58:wH*.52;
+    const eh=el.type==='tree'?wH*.18:wH*.22;
+    if(el.type==='tree'){
+      wX.fillStyle='#5D4037';wX.fillRect(ex-4,ey,8,eh);
+      wX.fillStyle='#388E3C';wX.beginPath();wX.arc(ex,ey-5,20,0,Math.PI*2);wX.fill();
+    }else{
+      wX.fillStyle='#B0BEC5';wX.fillRect(ex-18,ey,36,eh);
+      wX.fillStyle='#90A4AE';
+      [[0,5],[12,5],[-10,12],[8,12]].forEach(([dx,dy])=>wX.fillRect(ex+dx-4,ey+dy,8,8));
+    }
+  });
+  // Puddle reflection
+  const pudW=wW*.06;
+  wX.fillStyle='rgba(135,206,235,.35)';
+  wX.beginPath();wX.ellipse(wW*.45,wH*.715,pudW,pudW*.25,0,0,Math.PI*2);wX.fill();
+  // Birds (sine path, not random)
+  [[.3,.18,.02],[.6,.14,.015],[.15,.22,.025]].forEach(([bx,by,spd],i)=>{
+    const fx=((bx*wW+wT*spd*100)%(wW*1.2))-wW*.1;
+    const fy=by*wH+Math.sin(wT*.04+i)*.5*8;
+    wX.strokeStyle='#555';wX.lineWidth=1.5;
+    wX.beginPath();wX.moveTo(fx,fy);wX.quadraticCurveTo(fx+6,fy-4,fx+12,fy);wX.stroke();
+    wX.beginPath();wX.moveTo(fx+12,fy);wX.quadraticCurveTo(fx+18,fy-4,fx+24,fy);wX.stroke();
+  });
+  // Characters
+  const bounce=Math.sin(wT*.15)*3;
+  const legSwing=Math.sin(wT*.2)*8;
+  // Vinnius (wW*.37)
+  const vx=wW*.37,vy=wH*.62;
+  wX.fillStyle='#5c2e1a';wX.beginPath();wX.arc(vx,vy+bounce,wW*.02,0,Math.PI*2);wX.fill();
+  wX.fillStyle='#1a1a1a';wX.beginPath();wX.arc(vx,vy-wW*.01+bounce,wW*.022,0,Math.PI*2);wX.fill();
+  wX.fillStyle='#4a2a1a';wX.fillRect(vx-wW*.015,vy+wW*.017+bounce,wW*.03,wH*.08);
+  wX.strokeStyle='#4a2a1a';wX.lineWidth=3;
+  // legs walk cycle
+  wX.beginPath();wX.moveTo(vx,vy+wH*.06+bounce);wX.lineTo(vx-6+legSwing,vy+wH*.1+bounce);wX.stroke();
+  wX.beginPath();wX.moveTo(vx,vy+wH*.06+bounce);wX.lineTo(vx+6-legSwing,vy+wH*.1+bounce);wX.stroke();
+  // gesture arm
+  wX.beginPath();wX.moveTo(vx-wW*.014,vy+wH*.02+bounce);
+  wX.lineTo(vx-wW*.03,vy-wH*.01+Math.sin(wT*.12)*5+bounce);wX.stroke();
+  // Sharon (wW*.51)
+  const sx=wW*.51,sy=wH*.62;
+  wX.fillStyle='#d4956b';wX.beginPath();wX.arc(sx,sy+bounce,wW*.019,0,Math.PI*2);wX.fill();
+  // afro
+  wX.fillStyle='#2a1a0a';
+  wX.beginPath();wX.arc(sx,sy-wW*.015+bounce,wW*.026,0,Math.PI*2);wX.fill();
+  wX.beginPath();wX.arc(sx-wW*.013,sy-wW*.008+bounce,wW*.018,0,Math.PI*2);wX.fill();
+  wX.beginPath();wX.arc(sx+wW*.013,sy-wW*.008+bounce,wW*.018,0,Math.PI*2);wX.fill();
+  wX.fillStyle='#c47a5a';wX.fillRect(sx-wW*.013,sy+wW*.016+bounce,wW*.026,wH*.08);
+  wX.strokeStyle='#c47a5a';wX.lineWidth=3;
+  wX.beginPath();wX.moveTo(sx,sy+wH*.06+bounce);wX.lineTo(sx-6-legSwing,sy+wH*.1+bounce);wX.stroke();
+  wX.beginPath();wX.moveTo(sx,sy+wH*.06+bounce);wX.lineTo(sx+6+legSwing,sy+wH*.1+bounce);wX.stroke();
+  // Sharon nodding
+  const nod=Math.sin(wBT*.015)*.05;
+  wX.save();wX.translate(sx,sy+bounce);wX.rotate(nod);
+  wX.fillStyle='#2a1a0a';wX.beginPath();wX.arc(0,-wW*.021,wW*.02,0,Math.PI*2);wX.fill();wX.restore();
+  // Speech bubble
+  wBT++;if(wBT>190){wBT=0;wBI=(wBI+1)%wConvo.length;}
+  const wb=wConvo[wBI];
+  wX.fillStyle='rgba(255,255,255,.92)';wX.strokeStyle='#b06cfc';wX.lineWidth=1.5;
+  rRect(wX,wW*.18,wH*.03,wW*.64,wH*.1,8);wX.fill();wX.stroke();
+  wX.fillStyle='#1a0030';wX.font=`${Math.max(10,wW*.012)}px 'Space Grotesk',sans-serif`;wX.textAlign='center';
+  wX.fillText(`V: "${wb.v}"  |  S: "${wb.s}"`,wW*.5,wH*.085);wX.textAlign='start';
+  // Falling leaves (stable sine positions)
+  for(let i=0;i<5;i++){
+    const lx=((wW*.1*i+wT*0.8)%(wW))-20;
+    const ly=(wH*.1+wH*.5*(i*.2+.1)+Math.sin(wT*.05+i)*20)%(wH*.7);
+    wX.fillStyle=`rgba(${150+i*20},${80+i*15},20,.7)`;
+    wX.beginPath();wX.ellipse(lx,ly,5,3,Math.sin(wT*.04+i),0,Math.PI*2);wX.fill();
+  }
+  wT++;requestAnimationFrame(drawWalk);
+}
+drawWalk();
+
+// ════════════════════════════════════════
+// ─── SECRET GARDEN (NEW SECTION)
+// ════════════════════════════════════════
+const gC=$('gardenC'),gX=gC.getContext('2d');
+let gW=0,gH=0,gT=0;
+const gardenMessages=[
+  "🌸 She notices when you're quiet. That's rare and beautiful.",
+  "💜 Your curiosity is literally your superpower. Never lose it.",
+  "✨ The questions you ask make ideas better. Keep asking.",
+  "🌺 You showed up for 8 months. That's not small — that's character.",
+  "💫 Somewhere in Murang'a, a developer is grateful you exist.",
+  "🌼 Your enthusiasm for new things is genuinely contagious. Don't change.",
+  "🩷 The world needs more people who listen the way you listen.",
+  "⭐ You make the journey feel shared. That's the greatest gift.",
+];
+// Flower data (stable positions)
+const flowers=gardenMessages.map((_,i)=>({
+  x:.1+(.8/(gardenMessages.length-1))*i,
+  y:.3+Math.sin(i*1.2)*.25,
+  petals:5+i%3,
+  col:['#ff69b4','#b06cfc','#ff99cc','#d4aaff','#ffb6c1','#c9a8ff','#ff79c6','#e879f9'][i%8],
+  r:0,bloomed:false,msg:gardenMessages[i]
+}));
+function sizeGarden(){
+  gW=gC.parentElement.clientWidth;gH=Math.min(320,gW*.38);
+  gC.width=gW;gC.height=gH;
+}
+sizeGarden();window.addEventListener('resize',sizeGarden);
+function drawGarden(){
+  if(!gW){requestAnimationFrame(drawGarden);return;}
+  gX.clearRect(0,0,gW,gH);
+  // dark garden bg
+  const gbg=gX.createRadialGradient(gW*.5,gH*.5,10,gW*.5,gH*.5,gW*.6);
+  gbg.addColorStop(0,'#0f0020');gbg.addColorStop(1,'#050010');
+  gX.fillStyle=gbg;gX.fillRect(0,0,gW,gH);
+  // Ground
+  gX.fillStyle='#0a1a05';gX.fillRect(0,gH*.7,gW,gH*.3);
+  // Stars (stable)
+  starData.slice(0,12).forEach((s,i)=>{
+    const a=.3+Math.sin(gT*.04+i)*.3;
+    gX.fillStyle=`rgba(255,220,255,${a})`;
+    gX.beginPath();gX.arc(s.x*gW,s.y*gH*.65,1.2,0,Math.PI*2);gX.fill();
+  });
+  flowers.forEach((f,fi)=>{
+    const fx=f.x*gW,fy=f.y*gH;
+    // Stem
+    gX.strokeStyle='#2d6a2d';gX.lineWidth=2;
+    gX.beginPath();gX.moveTo(fx,gH*.72);gX.quadraticCurveTo(fx+10,fy+30,fx,fy+20);gX.stroke();
+    // Bloom animation
+    const targetR=f.bloomed?gW*.045:gW*.025;
+    f.r+=(targetR-f.r)*.08;
+    const r=f.r;
+    // Petals
+    const glow=.5+Math.sin(gT*.05+fi*.7)*.4;
+    gX.shadowColor=f.col;gX.shadowBlur=f.bloomed?25*glow:8*glow;
+    for(let p=0;p<f.petals;p++){
+      const angle=(p/f.petals)*Math.PI*2+gT*.02;
+      gX.fillStyle=f.col+'cc';
+      gX.beginPath();gX.ellipse(fx+Math.cos(angle)*r*.7,fy+Math.sin(angle)*r*.7,r*.55,r*.35,angle,0,Math.PI*2);
+      gX.fill();
+    }
+    // Center
+    gX.fillStyle=f.bloomed?'#ffd700':'#ff99cc';
+    gX.beginPath();gX.arc(fx,fy,r*.35,0,Math.PI*2);gX.fill();
+    gX.shadowBlur=0;
+    // Hover dot
+    if(!f.bloomed){
+      const pulse=.6+Math.sin(gT*.1+fi)*.4;
+      gX.fillStyle=`rgba(255,255,255,${pulse*.4})`;
+      gX.beginPath();gX.arc(fx,fy,r*.2,0,Math.PI*2);gX.fill();
+    }
+  });
+  gT++;requestAnimationFrame(drawGarden);
+}
+drawGarden();
+gC.addEventListener('click',e=>{
+  const rect=gC.getBoundingClientRect();
+  const mx=(e.clientX-rect.left)*(gC.width/rect.width);
+  const my=(e.clientY-rect.top)*(gC.height/rect.height);
+  flowers.forEach(f=>{
+    const fx=f.x*gW,fy=f.y*gH;
+    if(Math.hypot(mx-fx,my-fy)<gW*.05){
+      f.bloomed=true;
+      $('gardenMsg').textContent=f.msg;
+      $('gardenMsg').style.color=f.col;
+      confetti({particleCount:25,spread:35,origin:{x:e.clientX/innerWidth,y:e.clientY/innerHeight},
+        colors:[f.col,'#ffd700','#fff']});
+    }
+  });
+});
+
+// ════════════════════════════════════════
+// ─── MOOD BOARD (NEW SECTION)
+// ════════════════════════════════════════
+const stickyColors=[
+  {bg:'#2a0a2a',text:'#ffb6c1',rot:'-2deg'},
+  {bg:'#0a1a2a',text:'#b6d4ff',rot:'1.5deg'},
+  {bg:'#1a2a0a',text:'#b6ffcc',rot:'-1deg'},
+  {bg:'#2a1a0a',text:'#ffd6b6',rot:'2deg'},
+  {bg:'#1a0a2a',text:'#d4b6ff',rot:'-1.5deg'},
+  {bg:'#2a0a1a',text:'#ffb6d4',rot:'1deg'},
+];
+const vinnNotes=[
+  {text:"You make every tech thing I share feel worth sharing. Thank you for that. 💜",from:"— Vinnius"},
+  {text:"Your questions literally made me a better explainer. That's your superpower.",from:"— V 🌸"},
+  {text:"8 months. Zero regrets. 100% grateful. The math checks out.",from:"— Vinnius, TechGlobal"},
+  {text:"If curiosity was a currency, you'd be a billionaire.",from:"— Vinnius 💜"},
+  {text:"You showed up consistently. In a world of inconsistency, that's everything.",from:"— V"},
+];
+const mBoard=$('moodBoard');
+vinnNotes.forEach((n,i)=>{
+  const sc=stickyColors[i%stickyColors.length];
+  const d=document.createElement('div');
+  d.className='sticky';
+  d.style.cssText=`background:${sc.bg};color:${sc.text};transform:rotate(${sc.rot})`;
+  d.innerHTML=`<div>${n.text}</div><div class="sticky-from">${n.from}</div>`;
+  mBoard.appendChild(d);
+});
+// Saved user stickies from localStorage
+const savedStickies=JSON.parse(localStorage.getItem('sharonStickies')||'[]');
+savedStickies.forEach(s=>addStickyEl(s));
+// Add new sticky button
+const addBtn=document.createElement('div');
+addBtn.className='add-sticky-btn';addBtn.textContent='+';
+mBoard.appendChild(addBtn);
+addBtn.addEventListener('click',()=>{
+  const text=prompt('Write your note for the mood board 🌸');
+  if(!text)return;
+  const saved=JSON.parse(localStorage.getItem('sharonStickies')||'[]');
+  saved.push({text,from:'— Sharon 💜'});
+  localStorage.setItem('sharonStickies',JSON.stringify(saved));
+  addStickyEl({text,from:'— Sharon 💜'});
+});
+function addStickyEl(n){
+  const sc=stickyColors[Math.floor(Math.random()*stickyColors.length)];
+  const d=document.createElement('div');
+  d.className='sticky';
+  d.style.cssText=`background:${sc.bg};color:${sc.text};transform:rotate(${sc.rot})`;
+  d.innerHTML=`<div>${n.text}</div><div class="sticky-from">${n.from}</div>`;
+  mBoard.insertBefore(d,addBtn);
+  d.addEventListener('click',()=>{
+    if(confirm('Remove this note?')){
+      const all=JSON.parse(localStorage.getItem('sharonStickies')||'[]');
+      const idx=all.findIndex(x=>x.text===n.text);
+      if(idx>-1){all.splice(idx,1);localStorage.setItem('sharonStickies',JSON.stringify(all));}
+      d.style.animation='trailF .4s forwards';setTimeout(()=>d.remove(),400);
+    }
+  });
+}
+
+// ════════════════════════════════════════
+// ─── GRATITUDE EMAIL
+// ════════════════════════════════════════
+const subjects=['Re: 8 months of realness','feat: Sharon appreciation message','Subject: You made the journey better',
+  'To: the most curious person I know','Re: Thank you for showing up'];
+$('emailSubj').textContent='SUBJECT: '+subjects[Math.floor(Math.random()*subjects.length)];
+function sendEmail(){
+  const body=$('emailBody').value.trim();if(!body)return;
+  const sent=$('emailSent');
+  sent.innerHTML=`<div style="background:#000;border:1px solid var(--purple);border-radius:10px;padding:18px;margin-top:10px">
+    <div class="email-field">TO: vinnius@techglobal.ke</div>
+    <div class="email-field" style="margin-bottom:12px">FROM: sharon@bestfriend.dev</div>
+    <div style="color:var(--white);line-height:1.8;font-family:'Dancing Script',cursive;font-size:1.05rem">${body.replace(/\n/g,'<br>')}</div>
+    <div style="color:var(--gold);margin-top:12px;font-family:'Dancing Script',cursive">— Sharon 💜</div>
+  </div>
+  <p style="color:var(--pink);margin-top:10px;text-align:center;font-family:'Dancing Script',cursive;font-size:1.1rem">
+    Message received. Vinnius is smiling somewhere in Murang'a right now. 🌸</p>`;
+  confetti({particleCount:120,spread:80,colors:['#ff69b4','#b06cfc','#ffd700']});
+}
+
+// ════════════════════════════════════════
+// ─── VS CODE (FIXED openFile + highlighting)
+// ════════════════════════════════════════
+const vsFiles={
+  'sharon.js':`// sharon.js — Author: Vinnius Mbuthia
+// Created: 8 months ago — Status: Still compiling gratitude...
+
+const sharon = {
+  name: "Sharon",
+  role: "Best Friend | Curious Developer",
+  uptime: "8 months, zero crashes",
+  trustLevel: "ROOT",
+  vibes: "Girlish 🌸 + Techy 💻 + Real 💜",
+
+  isPresent: () => true,   // always returns true
+
+  receiveNewIdea: (idea) => {
+    return sharon.getExcited(idea)
+           .then(askQuestions)
+           .then(actuallyUnderstand);
+  },
+
+  beThereForVinnius: () => {
+    const days = ["good days", "debugging days", "all days"];
+    return days.every(d => sharon.shows_up_for(d)); // always true
+  }
+};
+
+// What 8 months looks like in code:
+for (let month = 1; month <= 8; month++) {
+  gratitude.push(sharon.bePresent(month));
+}
+
+// Thank you, Sharon. For everything.
+export default sharon;`,
+  'memories.json':`{
+  "friendship_start": "8 months ago",
+  "total_tech_talks": "uncountable",
+  "highlights": [
+    "First real conversation that wasn't small talk",
+    "Every 'wait, how does that work?' moment",
+    "The random check-ins that mean everything",
+    "All the curiosity she brought to every idea",
+    "Still going strong — no signs of stopping"
+  ],
+  "status": "ongoing",
+  "gratitude_level": "infinite",
+  "note": "These memories don't expire. 💜"
+}`,
+  'gratitude.txt':`Sharon,
+
+Thank you for being the kind of person
+who makes sharing ideas feel worthwhile.
+
+You listen. You ask. You care.
+That combination is rarer than clean code
+on the first try.
+
+You never made my tech interests feel
+like too much. You made them feel like
+something worth being curious about.
+
+That's a gift I didn't know I needed.
+
+— Vinnius 💜
+  (from Murang'a, with gratitude)`,
+  'future_plans.md':`# Future Plans 🌸
+
+## What's coming next...
+
+- Build more things worth showing you
+- Keep the tech talks going (forever, ideally)
+- More curiosity, less explaining, more discovering together
+- Celebrate every win — yours and mine
+- Be friends for way longer than 8 months
+
+## Things I want you to know
+
+- Your curiosity is rare. Protect it.
+- Your questions made me better. Keep asking them.
+- You were there from early. That matters.
+- This is just the beginning. 🚀
+
+*Last updated: Today*
+*Next update: When something great happens*`,
+};
+let vsActive='sharon.js';
+const vsExp=$('vsExplorer'),vsEd=$('vsEditor');
+// Build tabs
+Object.keys(vsFiles).forEach(fn=>{
+  const d=document.createElement('div');
+  d.className=`vstab${fn===vsActive?' act':''}`;d.dataset.file=fn;
+  d.textContent='📄 '+fn;
+  d.addEventListener('click',()=>openVsFile(fn));
+  const tabs=$('vsTabs');tabs.appendChild(d);
+});
+// Build explorer
+Object.keys(vsFiles).forEach(fn=>{
+  const d=document.createElement('div');
+  d.className=`vsfile${fn===vsActive?' act':''}`;d.dataset.file=fn;
+  const icons={'.js':'📄','.json':'📋','.txt':'📝','.md':'📖'};
+  const ext='.'+fn.split('.').pop();
+  d.innerHTML=`<span>${icons[ext]||'📄'}</span>${fn}`;
+  d.addEventListener('click',()=>openVsFile(fn));
+  vsExp.appendChild(d);
+});
+function openVsFile(fn){
+  vsActive=fn;
+  document.querySelectorAll('.vstab,.vsfile').forEach(el=>{
+    el.classList.toggle('act',el.dataset.file===fn);
+  });
+  $('vsStatusLeft').textContent=`📄 ${fn} · ${fn.endsWith('.js')?'JavaScript':fn.endsWith('.json')?'JSON':fn.endsWith('.md')?'Markdown':'Plain Text'}`;
+  renderVsContent(fn);
+}
+function syntaxHL(line){
+  if(line.trim().startsWith('//')||line.trim().startsWith('#'))
+    return`<span class="cm">${line}</span>`;
+  return line
+    .replace(/\b(const|let|var|function|return|export|default|for|if|else|import|from|new|true|false|null)\b/g,`<span class="kw">$1</span>`)
+    .replace(/(".*?"|'.*?'|`.*?`)/g,`<span class="str">$1</span>`)
+    .replace(/\b(\d+)\b/g,`<span class="num">$1</span>`)
+    .replace(/(\b\w+)(?=\s*\()/g,`<span class="fn">$1</span>`);
+}
+function renderVsContent(fn){
+  const lines=vsFiles[fn].split('\n');
+  vsEd.innerHTML=lines.map((l,i)=>`<div><span class="lnum">${i+1}</span>${syntaxHL(escHTML(l))}</div>`).join('');
+}
+function escHTML(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+// Initial render
+const tabs=$('vsTabs');
+// Remove duplicate tabs (tabs were already added in forEach above, vsTabs already has dot divs)
+// Re-render
+renderVsContent(vsActive);
+
+// ════════════════════════════════════════
+// ─── FINAL SECTION (FIXED typewriter)
+// ════════════════════════════════════════
+const finalRain=$('finalRain');
+finalRain.width=innerWidth;finalRain.height=innerHeight;
+const frX=finalRain.getContext('2d');
+const frDrops=Array(Math.floor(innerWidth/14)).fill(1);
+const frSyms=['0','1','{','}','<','>',';','#','@','*','🌸'];
+setInterval(()=>{
+  frX.fillStyle='rgba(0,0,0,.07)';frX.fillRect(0,0,finalRain.width,finalRain.height);
+  frX.fillStyle='#b06cfc';frX.font='11px "Fira Code",monospace';
+  frDrops.forEach((d,i)=>{
+    frX.fillText(frSyms[Math.floor(Math.random()*frSyms.length)],i*14,d*13);
+    if(d*13>finalRain.height&&Math.random()>.975)frDrops[i]=0;frDrops[i]++;
+  });
+},30);
+document.getElementById('sec-final').style.position='relative';
+const fMsg=`> sharon@bestfriend:~$ vinnius --say-thanks
+
+Processing...
+
+"Sharon.
+
+I don't always say this out loud,
+so I'm saying it in the only language I'm truly fluent in
+— code and late nights.
+
+You have been one of the most consistently real people
+in my orbit this past 8 months.
+
+You ask real questions.
+You show up with real interest.
+You make the journey feel shared.
+
+That's not small.
+That's everything.
+
+So this is me — Vinnius, TechGlobal, Murang'a — saying:
+
+Thank you for being curious. 🌸
+Thank you for being present. 💜
+Thank you for being you. ✨
+
+The next 8 months are going to be even better.
+Let's build something great.
+
+— Vinnius 💜"
+
+[Process completed successfully]
+[Exit code: 0]`;
+let fIdx=0,fStarted=false;
+const fObs=new IntersectionObserver(entries=>{
+  if(entries[0].isIntersecting&&!fStarted){
+    fStarted=true;
+    const el=$('finalText');
+    const iv=setInterval(()=>{
+      if(fIdx<fMsg.length){
+        // Use textContent properly — append to a pre-wrap div
+        el.textContent+=fMsg[fIdx];fIdx++;
+      }else{
+        clearInterval(iv);
+        $('finalHeart').innerHTML='<div style="font-size:6rem;animation:heartPulse 1.3s infinite">💜</div><div style="font-family:\'Dancing Script\',cursive;color:var(--gold);font-size:1.4rem;margin-top:10px">SHARON.EXE — Forever and always. 🌸</div>';
+        confetti({particleCount:300,spread:130,colors:['#ff69b4','#b06cfc','#ffd700','#00e5ff']});
+        setTimeout(()=>confetti({particleCount:150,spread:90,origin:{y:.3},colors:['#ff69b4','#ffd700']}),800);
+      }
+    },18);
+  }
+},{threshold:.3});
+fObs.observe(document.getElementById('sec-final'));
+
+// ════════════════════════════════════════
+// ─── DAYS COUNTER
+// ════════════════════════════════════════
+const friendStart=new Date('2024-11-03');
+const days=Math.floor((new Date()-friendStart)/(1000*60*60*24));
+$('daysCtr').textContent=`Days of this friendship: ${days} — and counting 💜`;
+
+// ════════════════════════════════════════
+// ─── EASTER EGGS
+// ════════════════════════════════════════
+// 1. Konami code (FIXED — uses separate overlay, no innerHTML +=)
+let kBuf=[];
+const kCode=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+document.addEventListener('keydown',e=>{
+  kBuf.push(e.key);if(kBuf.length>12)kBuf.shift();
+  if(kBuf.slice(-10).join(',')===kCode.join(',')){
+    kBuf=[];
+    const ov=document.createElement('div');
+    ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer';
+    ov.innerHTML='<div style="font-size:5rem;animation:heartPulse 1s infinite">🚀</div><div style="font-family:\'Space Grotesk\',sans-serif;font-size:2rem;color:var(--gold);text-align:center;margin-top:16px">SHARON TO THE MOON 🌸<br><span style="font-size:1rem;color:var(--lav)">Code as far as curiosity takes you.</span></div>';
+    document.body.appendChild(ov);
+    confetti({particleCount:500,spread:200,colors:['#ff69b4','#b06cfc','#ffd700']});
+    ov.addEventListener('click',()=>ov.remove());
+    setTimeout(()=>ov.remove(),5000);
+  }
+});
+// 2. Type "imissvinnius"
+let typeEgg='';
+document.addEventListener('keypress',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  typeEgg=(typeEgg+e.key).slice(-20);
+  if(typeEgg.toLowerCase().includes('imissvinnius')){
+    typeEgg='';
+    const toast=document.createElement('div');
+    toast.style.cssText='position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#0d0d1c;color:var(--cyan);padding:14px 24px;border-radius:10px;z-index:99999;font-family:"Fira Code",monospace;font-size:.85rem;border:1px solid var(--purple);box-shadow:0 0 30px rgba(176,108,252,.3)';
+    toast.textContent="He's literally two messages away. But this is sweet 😂💜";
+    document.body.appendChild(toast);setTimeout(()=>toast.remove(),3500);
+  }
+});
+// 3. TechGlobal logo click 5×
+let tgClicks=0;
+document.querySelectorAll('.gbtn').forEach(b=>{
+  if(b.textContent.includes('TechGlobal'))b.addEventListener('click',()=>{
+    tgClicks++;
+    if(tgClicks>=5){tgClicks=0;
+      const t=document.createElement('div');
+      t.style.cssText='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#0d0d1c;border:1px solid var(--pink);border-radius:14px;padding:24px 32px;z-index:99999;text-align:center;font-family:"Dancing Script",cursive;color:var(--gold);font-size:1.2rem';
+      t.innerHTML='🌸 Behind the scenes:<br><br><span style="font-family:\'Fira Code\',monospace;font-size:.8rem;color:var(--lav)">Time building this: too many hours.<br>Worth it: absolutely.<br>— Vinnius 💜</span><br><br><button onclick="this.closest(\'div\').remove()" class="gbtn gbtn-glow" style="font-size:.8rem;padding:8px 20px">Close</button>';
+      document.body.appendChild(t);
+    }
+  });
+});
+// 4. Section reveal sparkle burst
+const secObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const r=e.target.getBoundingClientRect();
+      if(Math.random()<.4)confetti({particleCount:12,spread:25,
+        origin:{x:(r.left+r.width/2)/innerWidth,y:Math.min(.9,r.top/innerHeight+.1)},
+        colors:['#ff69b4','#b06cfc'],ticks:60});
+    }
+  });
+},{threshold:.25});
+secs.forEach(s=>secObs.observe(s));
+
+// ════════════════════════════════════════
+// ─── CONSOLE SURPRISE
+// ════════════════════════════════════════
+console.log('%c💜 SHARON.EXE','color:#b06cfc;font-size:18px;font-weight:bold');
+console.log('%cBuilt with code, caffeine, and genuine gratitude by Vinnius Mbuthia — Murang\'a, Kenya','color:#ff69b4;font-size:12px');
+console.log('%cIf you\'re reading this console, Sharon — you really ARE the most curious person I know. 🌸','color:#ffd700;font-size:11px');
+console.log('%c./sharon --status: IRREPLACEABLE | uptime: 8 months | exit code: 0','color:#00ff87;font-family:monospace;font-size:11px');
+
+</script>
+</body>
+</html>
